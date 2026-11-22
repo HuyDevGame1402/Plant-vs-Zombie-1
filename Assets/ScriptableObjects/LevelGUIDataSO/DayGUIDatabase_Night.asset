@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727bae9b6aa416c4b87d636a036c94ef, type: 3}
+  m_Name: DayGUIDatabase_Night
+  m_EditorClassIdentifier: 
+  levels:
+  - level: 1
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: 4f3c76b798a6ce84cb472b0e58ae2f64, type: 3}
+    plantImage: {fileID: 21300000, guid: a2ef0634625f1f443999a1b673521473, type: 3}
+    plantImageScale: {x: 1, y: 0.8, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 2
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: f3ca56c76dd430b4c8a2bd881def3473, type: 3}
+    plantImage: {fileID: 21300000, guid: ce9051c01f1ddf846b58d197b4c2e391, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 3
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: c624764c94ee0bb428c5be27973fc221, type: 3}
+    plantImage: {fileID: 21300000, guid: 61bf72e2442811644a87eb348e5e8f4d, type: 3}
+    plantImageScale: {x: 1, y: 0.8, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 4
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: f3ca56c76dd430b4c8a2bd881def3473, type: 3}
+    plantImage: {fileID: 1285437203, guid: abfebe4690938f945af5d6af3128864a, type: 3}
+    plantImageScale: {x: 1, y: 0.85, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 5
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1648173768, guid: 2eaac8943564bf04aa65a0738e961281, type: 3}
+    zombieImage: {fileID: 0}
+    plantImage: {fileID: 21300000, guid: e275aa800d15ab142adbf7888150a864, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 6
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: 6d93f64e01ffea449ab32f8411998ba8, type: 3}
+    plantImage: {fileID: 21300000, guid: b11ab9480de93694b898200fe8f42c72, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 7
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: f3ca56c76dd430b4c8a2bd881def3473, type: 3}
+    plantImage: {fileID: 21300000, guid: ce85680e995e57f4b9ffab6ad534f826, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 8
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: 2fd9ccbc9edbf364980a5bbda9b6ece9, type: 3}
+    plantImage: {fileID: 21300000, guid: 338b957c156e3d54580af4b00c5e22e8, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 9
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: -1207550229, guid: c4c894767f252f0469dc0f935075b25c, type: 3}
+    zombieImage: {fileID: 21300000, guid: f3ca56c76dd430b4c8a2bd881def3473, type: 3}
+    plantImage: {fileID: 1285437203, guid: abfebe4690938f945af5d6af3128864a, type: 3}
+    plantImageScale: {x: 1, y: 0.85, z: 1}
+    mapImageScale: {x: 1, y: 1, z: 1}
+    rotationMapImage: 0
+  - level: 10
+    grayColor: {r: 0.6156863, g: 0.6156863, b: 0.6156863, a: 1}
+    isBossLevel: 0
+    mapImage: {fileID: 962195708, guid: e83029b2ee96fa944bb633915fdb149e, type: 3}
+    zombieImage: {fileID: 0}
+    plantImage: {fileID: 21300000, guid: 2df63e6f3916d554dbbe604f8f445cbe, type: 3}
+    plantImageScale: {x: 1, y: 1, z: 1}
+    mapImageScale: {x: 0.82, y: 1.235, z: 1}
+    rotationMapImage: 90

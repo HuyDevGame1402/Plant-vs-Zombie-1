@@ -164,6 +164,216 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_2
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 80
+        width: 139
+        height: 320
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19338596a5babdf4186728d89e4f5068
+      internalID: -172845573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_3
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 737
+        width: 197
+        height: 258
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ebd92fa572a76e4a8239720f4443627
+      internalID: -1452186683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_4
+      rect:
+        serializedVersion: 2
+        x: 1808
+        y: 645
+        width: 231
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 034f5376dff5722489d59790664de9d2
+      internalID: -1925817957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_5
+      rect:
+        serializedVersion: 2
+        x: 1124
+        y: 79
+        width: 226
+        height: 322
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c6412cb9b866bb47b49f3df92cc528c
+      internalID: -1567743458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_6
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 221
+        width: 92
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3af6be913ddf5d940add296b31d6f8d2
+      internalID: -1812455609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_7
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 10
+        width: 156
+        height: 210
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc0077254b2fdad4e82e714910f83b36
+      internalID: 962195708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_8
+      rect:
+        serializedVersion: 2
+        x: 1674
+        y: 1548
+        width: 323
+        height: 247
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bd47741e78a16f439908dcad0c87100
+      internalID: -467367212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_9
+      rect:
+        serializedVersion: 2
+        x: 1519
+        y: 81
+        width: 139
+        height: 320
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 773f43c70dfa25743b9c232fb695fd30
+      internalID: -127744041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_10
+      rect:
+        serializedVersion: 2
+        x: 1796
+        y: 476
+        width: 227
+        height: 166
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 850ad6bd80cea804f89b4894f8ebd824
+      internalID: 1095280444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Atlas_3.cdat_11
+      rect:
+        serializedVersion: 2
+        x: 1612
+        y: 739
+        width: 189
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cac934302f762441ba5caac64dceea0
+      internalID: 884183165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -177,6 +387,16 @@ TextureImporter:
     nameFileIdTable:
       Atlas_3.cdat_0: 1722948419
       Atlas_3.cdat_1: 1741584129
+      Atlas_3.cdat_10: 1095280444
+      Atlas_3.cdat_11: 884183165
+      Atlas_3.cdat_2: -172845573
+      Atlas_3.cdat_3: -1452186683
+      Atlas_3.cdat_4: -1925817957
+      Atlas_3.cdat_5: -1567743458
+      Atlas_3.cdat_6: -1812455609
+      Atlas_3.cdat_7: 962195708
+      Atlas_3.cdat_8: -467367212
+      Atlas_3.cdat_9: -127744041
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
