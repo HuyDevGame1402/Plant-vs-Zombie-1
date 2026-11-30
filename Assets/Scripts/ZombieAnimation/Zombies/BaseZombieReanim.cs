@@ -15,6 +15,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
         Walk,
         Eat,
         Dying,
+        Jump,
         Dead
     }
 
@@ -244,6 +245,8 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
     protected virtual void OnResetHook() { }
 
+    protected virtual void OnBeforeCutOff() { }
+
     protected virtual void HandleHeldItemsOnDeath(bool headless)
     {
         DropHeldItems();
@@ -252,6 +255,23 @@ public abstract class BaseZombieReanim : MonoBehaviour
     // =========================================================
     // DEATH LOCK
     // =========================================================
+
+    protected virtual string ArmUpperLostImageId => ArmUpper2ImageId;
+
+    // Cho lớp con đổi clip đi (vd. có gậy -> "run").
+    protected virtual string ResolveWalkClip(string defaultWalkClip)
+        => defaultWalkClip;
+
+    protected bool CurrentClipFinished =>
+        animationPlayer != null && animationPlayer.IsFinished;
+
+    protected void PlayClip(string clip, bool loop, ZombieState state)
+    {
+        if (!isReady || animationPlayer == null || IsDeadOrDying) return;
+        if (data == null || !data.Clips.ContainsKey(clip)) return;
+        currentState = state;
+        animationPlayer.Play(clip, loop);
+    }
 
     protected void EnterDeathLock()
     {
@@ -611,6 +631,17 @@ public abstract class BaseZombieReanim : MonoBehaviour
             UnityEngine.Random.Range(-250f, 250f));
     }
 
+    protected void ExcludeFromHeadParts(string track)
+    {
+        headParts.RemoveAll(n => string.Equals(n, track, StringComparison.OrdinalIgnoreCase));
+    }
+
+    protected void IncludeInHeadParts(string track)
+    {
+        if (!headParts.Exists(n => string.Equals(n, track, StringComparison.OrdinalIgnoreCase)))
+            headParts.Add(track);
+    }
+
     protected void DropHeldItems(
         Vector3 velocity,
         float angularVelocity)
@@ -734,7 +765,8 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         currentState = ZombieState.Walk;
 
-        PlayAction("walk", chosenWalkClip);
+        //PlayAction("walk", chosenWalkClip);
+        PlayAction("walk", ResolveWalkClip(chosenWalkClip));
     }
 
     public void SetWalkMotionSpeed(float speed)
@@ -903,9 +935,10 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         foreach (string name in upperArmParts)
         {
-            partRenderer.SetPartImageOverride(
-                name,
-                ArmUpper2ImageId);
+            //partRenderer.SetPartImageOverride(
+            //    name,
+            //    ArmUpper2ImageId);
+            partRenderer.SetPartImageOverride(name, ArmUpperLostImageId);
         }
 
         OnArmLostHook();
@@ -939,7 +972,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
         SpawnDebris(
             headParts,
             new Vector3(
-                -UnityEngine.Random.Range(0.9f, 1.4f),
+                UnityEngine.Random.Range(0.9f, 1.4f),
                 UnityEngine.Random.Range(4.2f, 5.0f),
                 0f),
             UnityEngine.Random.Range(-420f, 420f),

@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using PlantReanimation.Core;
 using UnityEngine;
+using TMPro;
 
 namespace PlantReanimation.Controllers.Chomper
 {
@@ -23,6 +25,16 @@ namespace PlantReanimation.Controllers.Chomper
 
         [Header("Cherrybomb")]
         public CherrybombController cherrybomb;
+
+        [Header("Explosion Text (TextMeshPro 3D)")]
+        [Tooltip("Kéo component TextMeshPro (3D), không phải TextMeshProUGUI, vào đây.")]
+        public TextMeshPro explosionText;
+
+        [Min(0f)]
+        [Tooltip("Thời gian hiển thị text sau khi Cherry Bomb phát nổ (giây).")]
+        public float explosionTextDelay = 1f;
+
+        private Coroutine explosionTextCoroutine;
 
         [Header("Particles Atlas")]
         public TextAsset particlesAtlasJson;
@@ -191,6 +203,12 @@ namespace PlantReanimation.Controllers.Chomper
         private Sprite cloudSprite;
         private Sprite[] puffSprites;
 
+        private void Awake()
+        {
+            if (explosionText != null)
+                explosionText.gameObject.SetActive(false);
+        }
+
         private void OnEnable()
         {
             if (playbackObject)
@@ -252,7 +270,30 @@ namespace PlantReanimation.Controllers.Chomper
             }
 
             effectTriggered = true;
+            ShowExplosionText();
             HidePlantRenderers();
+        }
+
+        private void ShowExplosionText()
+        {
+            if (explosionText == null)
+                return;
+
+            if (explosionTextCoroutine != null)
+                StopCoroutine(explosionTextCoroutine);
+
+            explosionText.gameObject.SetActive(true);
+            explosionTextCoroutine = StartCoroutine(HideExplosionTextAfterDelay());
+        }
+
+        private IEnumerator HideExplosionTextAfterDelay()
+        {
+            yield return new WaitForSeconds(Mathf.Max(0f, explosionTextDelay));
+
+            if (explosionText != null)
+                explosionText.gameObject.SetActive(false);
+
+            explosionTextCoroutine = null;
         }
 
         // ------------------------------------------------------------------
@@ -742,7 +783,17 @@ namespace PlantReanimation.Controllers.Chomper
             Renderer[] plantRenderers = GetComponentsInChildren<Renderer>(true);
 
             foreach (Renderer plantRenderer in plantRenderers)
+            {
+                // Không tắt MeshRenderer của TextMeshPro được gán.
+                if (explosionText != null &&
+                    (plantRenderer.transform == explosionText.transform ||
+                     plantRenderer.transform.IsChildOf(explosionText.transform)))
+                {
+                    continue;
+                }
+
                 plantRenderer.enabled = false;
+            }
         }
 
         private void OnDestroy()
