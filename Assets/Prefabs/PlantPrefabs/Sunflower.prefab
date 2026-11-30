@@ -1,0 +1,206 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7773846921363572129
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2001375277730829111}
+  m_Layer: 0
+  m_Name: SunSpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2001375277730829111
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7773846921363572129}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.061, y: 0.923, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2763511726962448540}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8040489290097837136
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2763511726962448540}
+  - component: {fileID: 7033554430586602458}
+  - component: {fileID: 6230554936713707294}
+  m_Layer: 0
+  m_Name: Sunflower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2763511726962448540
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8040489290097837136}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4657907487263137783}
+  - {fileID: 2001375277730829111}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7033554430586602458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8040489290097837136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3349b3d9a5f501c46bec32d6c51aa347, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  laneIndex: 2
+  eatPriority: 0
+  plantData: {fileID: 11400000, guid: 6b78972862443bc4281b84f6ee781aa3, type: 2}
+  sunflowerController: {fileID: 5037589375751844550}
+  glowFlash: {fileID: 6230554936713707294}
+  sunPool: {fileID: 0}
+  worldCamera: {fileID: 0}
+  uiCamera: {fileID: 0}
+  sunSpawnPoint: {fileID: 2001375277730829111}
+  landOffsetMin: {x: -70, y: -70}
+  landOffsetMax: {x: 70, y: -20}
+  popHeight: 40
+  popDuration: 0.6
+  startScaleMul: 0.75
+  secondsPerGameTick: 0.01
+  firstSunMinTicks: 700
+  firstSunMaxTicks: 1000
+  cycleJitterTicks: 0
+  glowLeadSeconds: 1.2
+  glowFadeSeconds: 0.35
+  debugLog: 1
+  spawnSunEnabled: 1
+  cycleRemaining: 0
+  produceTimer: 0
+--- !u!114 &6230554936713707294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8040489290097837136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5da0f4df80323d4ea411dc637782a7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  searchRoot: {fileID: 0}
+  targetNameContains: anim_idle
+  offset: {x: -0.06, y: 0.87}
+  offsetFollowsRotation: 0
+  controller: {fileID: 5037589375751844550}
+  useAnimationData: 1
+  reanimToWorld: 0.01
+  flipY: 1
+  headMoveDebug: {x: 0, y: 0}
+  size: 1.2
+  peakScaleMultiplier: 1.25
+  glowColor: {r: 1, g: 0.9, b: 0.35, a: 1}
+  maxAlpha: 0.9
+  sortingLayerName: 
+  sortingOrder: 100
+  intensityTest: 0
+  drawGizmo: 1
+--- !u!1001 &7095991024659781918
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2763511726962448540}
+    m_Modifications:
+    - target: {fileID: 2119451398087911137, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_Name
+      value: SunflowerControllerAnimation
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+--- !u!4 &4657907487263137783 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2512498504388527849, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+  m_PrefabInstance: {fileID: 7095991024659781918}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5037589375751844550 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2851652561848282072, guid: ed0b2b99a26ad984694d8e9f3fb54cc3, type: 3}
+  m_PrefabInstance: {fileID: 7095991024659781918}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afc94786121c79948bcdf8d633071d00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

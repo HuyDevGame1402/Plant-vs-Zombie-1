@@ -12,6 +12,9 @@
 /// </summary>
 public class SkySunSpawner : MonoBehaviour
 {
+
+    public static SkySunSpawner Instance { get; private set; }
+
     // Hằng số lấy từ Board.cpp
     const int SUN_COUNTDOWN = 425;
     const int SUN_COUNTDOWN_RANGE = 275;
@@ -48,6 +51,11 @@ public class SkySunSpawner : MonoBehaviour
     readonly Vector3[] _corners = new Vector3[4];
 
     public int NumSunsFallen => _numSunsFallen;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
 
     void Start()
     {

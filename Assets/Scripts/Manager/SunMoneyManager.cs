@@ -6,6 +6,7 @@ public class SunMoneyManager : MonoBehaviour
     public static SunMoneyManager Instance { get; private set; }
 
     [SerializeField] private int sunMoney = 0;
+    public int SunMoney => sunMoney;
 
     public event Action<int> OnSunMoneyChanged;
 

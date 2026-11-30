@@ -69,6 +69,11 @@ public class Sunflower : Plant, IIdle, IProduce
                 this);
         }
 
+        if(sunPool == null && SkySunSpawner.Instance != null)
+        {
+            sunPool = SkySunSpawner.Instance.pool;
+        }
+
         base.Start();
     }
 

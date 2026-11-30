@@ -45,5 +45,5 @@ MonoBehaviour:
   productionInitialState: 
   extraNotes: 
   imageSelectGUI: {fileID: -1436931421, guid: cbd8e0c4be7258d4aaca7304c4d9402d, type: 3}
-  plantPrefab: {fileID: 0}
+  plantPrefab: {fileID: 8040489290097837136, guid: 906c6a7064e3bf74fb4312b74bdcfdc2, type: 3}
   offsetCreatePlant: {x: 0, y: 0}

@@ -40,7 +40,7 @@ MonoBehaviour:
     replayFlagWaveNumbers: 0a00000014000000
     guaranteedIntroZombieTypeIds: []
     yetiMayBeIncludedConditionally: 
-    zombieIdleShowBeforeGame: {fileID: 0}
+    zombieIdleShowBeforeGame: {fileID: 6518159206811355983, guid: c9c996a3177d2f842b13d8f3883a5a74, type: 3}
   - world: 1
     level: 3
     baseWaves: 8

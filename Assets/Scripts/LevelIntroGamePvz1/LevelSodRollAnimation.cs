@@ -103,7 +103,7 @@ public class LevelSodRollAnimation : MonoBehaviour
     }
 
     // ---------- 1. Cắt sprite từ atlas ----------
-    void BuildSprites()
+    public void BuildSprites()
     {
         var root = JObject.Parse(atlasJson.text);
         foreach (var r in (JArray)root["resources"])
@@ -141,7 +141,7 @@ public class LevelSodRollAnimation : MonoBehaviour
     }
 
     // ---------- 2. Tạo Thảm Cỏ ----------
-    void BuildStatic()
+    public void BuildStatic()
     {
         if (grassType == GrassType.Sod3Row)
         {
@@ -287,7 +287,7 @@ public class LevelSodRollAnimation : MonoBehaviour
         if (progress >= 1f) sod3Playing = false;
     }
 
-    void Apply(float rawProgress)
+    public void Apply(float rawProgress)
     {
         if (grassType == GrassType.Sod3Row)
         {

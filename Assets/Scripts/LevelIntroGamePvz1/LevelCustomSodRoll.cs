@@ -117,7 +117,7 @@ public class LevelSodRollMover : MonoBehaviour
     // Danh sách Sprite các hạt đất nâu (vừa và nhỏ)
     private readonly List<Sprite> dirtParticleSprites = new List<Sprite>();
 
-    private bool isPlaying = false;
+    public bool isPlaying = false;
     private bool isCompleted = false;
 
     // Hệ thống Object Pool cho hạt đất rơi (Độc lập chuyển động & Xoay)

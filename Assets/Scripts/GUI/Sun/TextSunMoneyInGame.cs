@@ -15,6 +15,7 @@ public class TextSunMoneyInGame : MonoBehaviour
         if(SunMoneyManager.Instance != null)
         {
             SunMoneyManager.Instance.OnSunMoneyChanged += UpdateSunMoneyText;
+            UpdateSunMoneyText(SunMoneyManager.Instance.SunMoney);
         }
     }
 

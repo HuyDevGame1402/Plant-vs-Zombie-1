@@ -47,6 +47,8 @@ public class ButtonSelectPlant : MonoBehaviour
         {
             plantGrowBG.gameObject.SetActive(true);
         }
+        hasOnChoosePlant = SunMoneyManager.Instance.CheckEnoughSunMoney(
+            plantData.seedCostSun);
     }
 
     private void OnClickChoosePlant()
