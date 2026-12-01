@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,6 +13,13 @@ using UnityEngine;
 /// - Mất gậy rồi thì mất tay cũng không làm gậy xuất hiện lại.
 /// - Chỉ LosePole hoặc nhảy xong mới làm mất gậy.
 /// - Khi chết, xử lý gậy theo trạng thái hasPole hiện tại.
+/// - Rụng đầu (mọi nguyên nhân) khi đang cầm gậy: ẩn tay cầm gậy + ẩn gậy
+///   NGAY LÚC RỤNG ĐẦU (xử lý trong OnHeadDetachedHook).
+/// - Ngoại lệ: luồng chết mất đầu (DieHeadless) giữ logic cũ,
+///   gậy rơi thành mảnh bay trong HandleHeldItemsOnDeath.
+///
+/// Yêu cầu: BaseZombieReanim phải có SetHeldItemsHidden(bool)
+/// và SetDroppedArmsHidden(bool).
 /// </summary>
 public class PoleVaultingZombieReanim : BaseZombieReanim
 {
@@ -35,6 +41,17 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     [SerializeField] private string poleTrack = "Zombie_polevaulter_pole";
     [SerializeField] private string runClip = "run";
     [SerializeField] private string jumpClip = "jump";
+
+    [Header("Tay cầm gậy (ẩn khi rụng đầu lúc còn gậy)")]
+    [Tooltip("Tên track cần ẩn cùng gậy. Chỉnh trong Inspector nếu tay vẫn còn hiện.")]
+    [SerializeField]
+    private string[] holdingArmTracks =
+    {
+        "Zombie_polevaulter_outerarm_lower",
+        "Zombie_outerarm_hand",
+        "Zombie_polevaulter_innerhand",
+        "Zombie_polevaulter_innerarm_lower"
+    };
 
     [Header("Nhảy")]
     [SerializeField] private float jumpLandingShift = 79.7f;
@@ -67,6 +84,10 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     private bool hasPole = true;
     private bool jumping;
+
+    // Bật khi rụng đầu nằm trong luồng chết -> không ẩn gậy sớm,
+    // để HandleHeldItemsOnDeath xử lý (gậy rơi thành mảnh bay).
+    private bool keepPoleOnDetach;
 
     public bool HasPole => hasPole;
     public bool IsJumping => jumping;
@@ -146,6 +167,23 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     }
 
     /// <summary>
+    /// Ẩn/hiện toàn bộ tay cầm gậy (theo role + theo danh sách track).
+    /// </summary>
+    private void SetHoldingArmHidden(bool hidden)
+    {
+        SetDroppedArmsHidden(hidden);
+
+        if (holdingArmTracks == null)
+            return;
+
+        foreach (string track in holdingArmTracks)
+        {
+            if (!string.IsNullOrEmpty(track))
+                PartRenderer.SetPartHidden(track, hidden);
+        }
+    }
+
+    /// <summary>
     /// Ẩn gậy mà không tạo mảnh bay.
     /// Dùng sau khi nhảy xong hoặc khi ăn.
     /// </summary>
@@ -155,7 +193,7 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
             return;
 
         hasPole = false;
-        PartRenderer.SetPartHidden(poleTrack, true);
+        SetHeldItemsHidden(true);
 
         OnPoleLost?.Invoke();
     }
@@ -221,24 +259,49 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         // Việc mất tay và việc mất gậy là hai trạng thái độc lập.
     }
 
+    /// <summary>
+    /// Gọi bên trong DetachHead() cho mọi nguyên nhân rụng đầu
+    /// (bị bắn, hết cửa tử, phím test...).
+    /// Đang cầm gậy -> ẩn tay cầm gậy + ẩn gậy ngay lúc rụng đầu.
+    /// Không cầm gậy -> chỉ rụng đầu.
+    /// </summary>
+    protected override void OnHeadDetachedHook()
+    {
+        if (keepPoleOnDetach || !hasPole || jumping)
+            return;
+
+        SetHoldingArmHidden(true);   // tay cầm gậy
+        SetHeldItemsHidden(true);    // gậy
+
+        hasPole = false;
+        OnPoleLost?.Invoke();
+    }
+
+    /// <summary>
+    /// Luồng chết mất đầu giữ logic cũ: rụng đầu không ẩn gậy sớm.
+    /// </summary>
+    public override void DieHeadless()
+    {
+        bool prev = keepPoleOnDetach;
+        keepPoleOnDetach = true;
+
+        base.DieHeadless();
+
+        keepPoleOnDetach = prev;
+    }
+
     protected override void HandleHeldItemsOnDeath(bool headless)
     {
-        // Khi chết:
-        // Còn gậy -> cho gậy rơi.
-        // Không còn gậy -> chỉ ẩn track, không spawn lại gậy.
-
+        // Xử lý gậy khi zombie chết theo trạng thái hasPole hiện tại.
         if (hasPole && !jumping)
         {
             hasPole = false;
-
             DropHeldItems();
-
             OnPoleLost?.Invoke();
         }
         else
         {
-            PartRenderer.SetPartHidden(poleTrack, true);
-
+            SetHeldItemsHidden(true);
             hasPole = false;
         }
 
@@ -250,7 +313,9 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         hasPole = true;
         jumping = false;
 
-        PartRenderer.SetPartHidden(poleTrack, false);
+        // Hiện lại gậy và tay cầm gậy (ResetZombie đã ClearOverrides).
+        SetHeldItemsHidden(false);
+        SetHoldingArmHidden(false);
     }
 
     // =========================================================
@@ -293,7 +358,7 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
                 if (!hasPole)
                 {
                     hasPole = true;
-                    PartRenderer.SetPartHidden(poleTrack, false);
+                    SetHeldItemsHidden(false);
                 }
 
                 if (!jumping)
@@ -324,11 +389,16 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
                 break;
 
             case PoleAnimation.DetachHead:
+                // Logic ẩn tay + gậy nằm trong OnHeadDetachedHook.
                 DetachHead();
                 break;
 
             case PoleAnimation.DieHeadlessFall:
+                // Giữ nguyên luồng chết mất đầu cũ.
+                keepPoleOnDetach = true;
                 DetachHead();
+                keepPoleOnDetach = false;
+
                 DieHeadless();
                 break;
 
@@ -368,7 +438,7 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     // 5 Eat
     // 6 Mất tay
     // 7 Rụng đầu
-    // 8 Chết mất đầu
+    // 8 Chết mất đầu (rụng đầu rồi ngã)
     // 9 Chết mất đầu
     // 0 Chết thường
     // R Reset

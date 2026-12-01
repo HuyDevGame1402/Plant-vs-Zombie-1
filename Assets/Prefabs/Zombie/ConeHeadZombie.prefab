@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &3429669891643849563
+--- !u!1 &5812386199664621569
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,301 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6922822350633544783}
-  - component: {fileID: 2757147596453625553}
-  m_Layer: 0
-  m_Name: FlagZombieAnimation
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6922822350633544783
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3429669891643849563}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.23999977, y: 0.37, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2977592195944289761}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2757147596453625553
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3429669891643849563}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 243a612fed40ce54bac314ee9a7e94cb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  profile: {fileID: 11400000, guid: 0780ec5cfa9f89c438ba92e85e956890, type: 2}
-  currentLane: 2
-  animationSpeed: 1
-  blendDuration: 0.12
-  randomWalkVariant: 1
-  idleClip: idle
-  idleClip2: idle2
-  walkClip: walk
-  walkClip2: walk2
-  eatClip: eat
-  deathClip: death
-  deathHeadlessClip: death2
-  headlessFallDelay: 2
-  headlessDoomEnabled: 1
-  headlessDoomTime: 2
-  moveWhileWalking: 0
-  walkSpeed: 0.3
-  fadeAfterDeath: 1
-  lingerTime: 1.5
-  fadeDuration: 1
-  destroyAfterFade: 1
-  debrisGravity: 9
-  maxHealth: 270
-  armLostHealth: 135
-  flagAttachTrack: Zombie_flaghand
-  flagClip: default
-  flagClothTrack: Zombie_flag
-  tatteredFlagImageId: IMAGE_REANIM_ZOMBIE_FLAG3
-  bentArmTrack: Zombie_innerarm_screendoor
-  bentArmHandTrack: Zombie_innerarm_screendoor_hand
-  armUpperTrack: anim_innerarm1
-  armLowerTrack: anim_innerarm2
-  armHandTrack: anim_innerarm3
-  rareDeathClip: superlongdeath
-  rareHeadlessDeathChance: 0.05
-  flagPoleTrack: Zombie_flagpole
---- !u!1 &6251804991974360897
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2977592195944289761}
-  - component: {fileID: 5026795901045185675}
-  - component: {fileID: 1557429422727595393}
-  - component: {fileID: 2583751844709257257}
-  - component: {fileID: 8541617630923075367}
-  - component: {fileID: 2550435188722589079}
-  m_Layer: 2
-  m_Name: NormalZombieState_FlagZombie
-  m_TagString: Zombie
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2977592195944289761
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.12, y: -0.89, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6922822350633544783}
-  - {fileID: 3235059989796165776}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5026795901045185675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9fa96171c11b3e74dbcdbf7f77a5f355, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  zombie: {fileID: 2757147596453625553}
-  attackTrigger: {fileID: 8859739074671919081}
-  moveSpeed: 0.3
---- !u!114 &1557429422727595393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aae789906500dfd4ba196f47dfd6550c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  zombieType: 0
-  laneIndex: 2
-  waveNumber: 0
-  isRegistered: 0
-  zombieDatabase: {fileID: 11400000, guid: eb1ecd99e22037c4a8beb34f518dc669, type: 2}
---- !u!61 &2583751844709257257
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  m_Enabled: 1
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_UsedByComposite: 0
-  m_Offset: {x: -0.2555952, y: 0.98520184}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  serializedVersion: 2
-  m_Size: {x: 0.56316566, y: 1.9666133}
-  m_EdgeRadius: 0
---- !u!114 &8541617630923075367
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 807b5818fd63ca646bb99a182f9300ec, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: {fileID: 0}
-  onArmorFirstDamageStage:
-    m_PersistentCalls:
-      m_Calls: []
-  onArmorSecondDamageStage:
-    m_PersistentCalls:
-      m_Calls: []
-  onArmorBroken:
-    m_PersistentCalls:
-      m_Calls: []
-  onArmDropped:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
-        m_MethodName: LoseArm
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  onHeadDropped:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
-        m_MethodName: DetachHead
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  onDeath:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
-        m_MethodName: FallHeadless
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  debugDamageKey: 1
-  currentBodyHealth: 0
-  currentArmorHealth: 
---- !u!50 &2550435188722589079
-Rigidbody2D:
-  serializedVersion: 4
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6251804991974360897}
-  m_BodyType: 1
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDrag: 0
-  m_AngularDrag: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
---- !u!1 &8207242036861204097
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3235059989796165776}
-  - component: {fileID: 8071570528713539038}
-  - component: {fileID: 8859739074671919081}
+  - component: {fileID: 3503185196850098210}
+  - component: {fileID: 2733530342347547537}
+  - component: {fileID: 5773734488147259371}
   m_Layer: 2
   m_Name: TriggerAttack
   m_TagString: Untagged
@@ -310,28 +18,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3235059989796165776
+--- !u!4 &3503185196850098210
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8207242036861204097}
+  m_GameObject: {fileID: 5812386199664621569}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1.15, y: 0.56, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2977592195944289761}
+  m_Father: {fileID: 1893344573678911643}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &8071570528713539038
+--- !u!61 &2733530342347547537
 BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8207242036861204097}
+  m_GameObject: {fileID: 5812386199664621569}
   m_Enabled: 1
   m_Density: 1
   m_Material: {fileID: 0}
@@ -370,19 +78,340 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.65753603, y: 1.22503}
   m_EdgeRadius: 0
---- !u!114 &8859739074671919081
+--- !u!114 &5773734488147259371
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8207242036861204097}
+  m_GameObject: {fileID: 5812386199664621569}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 951c33cd8465230498a404c13c5b65bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   plantTag: Plant
-  zombieHealth: {fileID: 8541617630923075367}
+  zombieHealth: {fileID: 4358009853870355310}
   rescanInterval: 0.1
   currentTargetPlant: {fileID: 0}
+--- !u!1 &7361736310880960699
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1893344573678911643}
+  - component: {fileID: 628217226042117064}
+  - component: {fileID: 3925874753802818373}
+  - component: {fileID: 7104137947145403267}
+  - component: {fileID: 4358009853870355310}
+  - component: {fileID: 496933798288371860}
+  m_Layer: 2
+  m_Name: ConeHeadZombie
+  m_TagString: Zombie
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1893344573678911643
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 7.72, y: -0.709, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5672092328611582265}
+  - {fileID: 3503185196850098210}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &628217226042117064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fa96171c11b3e74dbcdbf7f77a5f355, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  zombie: {fileID: 1604900522448755482}
+  attackTrigger: {fileID: 5773734488147259371}
+  moveSpeed: 0.3
+--- !u!114 &3925874753802818373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aae789906500dfd4ba196f47dfd6550c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  zombieType: 2
+  laneIndex: 2
+  waveNumber: 0
+  isRegistered: 0
+  zombieDatabase: {fileID: 11400000, guid: e8e70f30f75277f42958a5cb89e1f153, type: 2}
+--- !u!61 &7104137947145403267
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: -0.2555952, y: 0.98520184}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.56316566, y: 1.9666133}
+  m_EdgeRadius: 0
+--- !u!114 &4358009853870355310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 807b5818fd63ca646bb99a182f9300ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stats: {fileID: 0}
+  onArmorFirstDamageStage:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: ConeheadZombieReanim, Assembly-CSharp
+        m_MethodName: AdvanceHelmetStage
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onArmorSecondDamageStage:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: ConeheadZombieReanim, Assembly-CSharp
+        m_MethodName: AdvanceHelmetStage
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onArmorBroken:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: ConeheadZombieReanim, Assembly-CSharp
+        m_MethodName: DropHelmet
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onArmDropped:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
+        m_MethodName: LoseArm
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onHeadDropped:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
+        m_MethodName: DetachHead
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onDeath:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1604900522448755482}
+        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
+        m_MethodName: FallHeadless
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  debugDamageKey: 1
+  currentBodyHealth: 0
+  currentArmorHealth: 
+--- !u!50 &496933798288371860
+Rigidbody2D:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7361736310880960699}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDrag: 0
+  m_AngularDrag: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
+--- !u!1 &8168233444464802572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5672092328611582265}
+  - component: {fileID: 1604900522448755482}
+  m_Layer: 0
+  m_Name: ConeheadZombieAnimation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5672092328611582265
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8168233444464802572}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1893344573678911643}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1604900522448755482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8168233444464802572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd44b8ead205715429ff54f0b293672b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 6ef61932c78169f448104eb6eccf6e46, type: 2}
+  currentLane: 2
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.3
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+  coneTrack: anim_cone
+  coneImageDamaged1: IMAGE_REANIM_ZOMBIE_CONE2
+  coneImageDamaged2: IMAGE_REANIM_ZOMBIE_CONE3
+  rareDeathClip: superlongdeath
+  enableTestKeys: 1

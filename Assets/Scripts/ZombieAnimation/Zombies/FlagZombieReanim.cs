@@ -258,7 +258,7 @@ public class FlagZombieReanim : BaseZombieReanim
         SpawnDebris(
             flagParts,
             new Vector3(
-                -UnityEngine.Random.Range(0.6f, 1.3f),
+                UnityEngine.Random.Range(0.6f, 1.3f),
                 UnityEngine.Random.Range(3.0f, 4.0f),
                 0f),
             UnityEngine.Random.Range(-420f, 420f),

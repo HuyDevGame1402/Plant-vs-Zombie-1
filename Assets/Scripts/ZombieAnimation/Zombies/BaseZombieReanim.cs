@@ -5,7 +5,7 @@ using PvZ.Data;
 
 /// <summary>
 /// Logic dùng chung cho mọi loại zombie Reanim.
-/// Animation, layer, mất tay, rụng đầu, chết và mảnh rơi.
+/// Animation, layer, mất tay, rụng đầu, chết, cháy đen (boom) và mảnh rơi.
 /// </summary>
 public abstract class BaseZombieReanim : MonoBehaviour
 {
@@ -80,6 +80,32 @@ public abstract class BaseZombieReanim : MonoBehaviour
         "IMAGE_REANIM_ZOMBIE_OUTERARM_UPPER2";
 
     private const string DefaultBodyTrack = "Zombie_body";
+
+    // Kích thước atlas gốc và toạ độ các ảnh cháy đen
+    // (lấy từ LoadingImages_PlantsZombies_1_960.json, toạ độ y tính từ trên xuống).
+    private const float CharredAtlasSize = 2048f;
+    private const float CharredBodyHeight = 116f;
+
+    // x, y, width, height
+    private static readonly int[][] CharredBodyRects =
+    {
+        new[] { 1120, 719, 68, 116 }, // CHARRED1
+        new[] { 1048, 719, 70, 114 }, // CHARRED2
+        new[] { 1058, 510, 56, 112 }, // CHARRED3
+        new[] {  496, 843, 56, 106 }, // CHARRED4
+        new[] {  717, 947, 52, 106 }, // CHARRED5
+        new[] { 1463, 977, 52, 100 }, // CHARRED6
+        new[] {    0, 1004, 48, 100 }, // CHARRED7
+        new[] {    0, 1106, 42, 100 }, // CHARRED8
+        new[] {  930, 1114, 42, 100 }, // CHARRED9
+        new[] {  116, 1105, 42, 100 }  // CHARRED10
+    };
+
+    private static readonly int[] CharredHeadRect = { 1392, 1222, 66, 60 };  // CHARRED_HEAD
+    private static readonly int[] CharredEyes1Rect = { 1099, 1761, 44, 20 }; // CHARRED_EYES1 (khép hờ)
+    private static readonly int[] CharredEyes2Rect = { 1842, 1762, 44, 20 }; // CHARRED_EYES2 (nhắm hẳn)
+    private static readonly int[] CharredPile1Rect = { 845, 1451, 98, 28 };  // CHARRED_PILE1
+    private static readonly int[] CharredPile2Rect = { 1211, 1241, 78, 50 }; // CHARRED_PILE2
 
     protected static readonly HashSet<string> CommonZombieImageIds =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -195,6 +221,32 @@ public abstract class BaseZombieReanim : MonoBehaviour
     private bool destroyQueued;
     private bool deathLocked;
 
+    // ---- Boom death (cháy đen) ----
+    private bool boomActive;
+    private bool boomUsed;
+    private float boomTime;
+    private float boomDuration;
+    private float charredAlpha = 1f;
+    private int charredBodyFrame = -1;
+    private int charredSortingLayerId;
+
+    private GameObject charredRoot;
+    private SpriteRenderer charredBodyRenderer;
+    private SpriteRenderer charredHeadRenderer;
+    private SpriteRenderer charredPile1Renderer;
+    private SpriteRenderer charredPile2Renderer;
+    private Sprite[] charredBodySprites;
+    private readonly List<Sprite> charredSprites = new List<Sprite>();
+
+    private Vector2 charredHeadPos;
+    private float charredHeadVelY;
+    private bool charredHeadGone;
+    private bool charredHeadBounced;
+    private float charredHeadGoneTime;
+    private SpriteRenderer charredEyesRenderer;
+    private Sprite charredEyesHalfSprite;
+    private Sprite charredEyesClosedSprite;
+
     public ZombieState State => currentState;
     public bool IsReady => isReady;
     public bool HasArm => !armLost;
@@ -214,6 +266,9 @@ public abstract class BaseZombieReanim : MonoBehaviour
     protected int ReferenceFrame => referenceFrame;
 
     protected bool HeadDetached => headDetached;
+
+    /// <summary>Đang phát animation cháy đen.</summary>
+    protected bool BoomDeathActive => boomActive;
 
     // =========================================================
     // EVENTS
@@ -355,6 +410,10 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         OnTick(dt);
 
+        // Animation cháy đen (boom).
+        if (boomActive)
+            TickBoomDeath(dt);
+
         // Cửa tử: mất đầu nhưng còn máu -> đếm ngược rồi tự chết.
         if (headlessDoomed && !IsDeadOrDying)
         {
@@ -375,8 +434,9 @@ public abstract class BaseZombieReanim : MonoBehaviour
             }
         }
 
-        // Hoàn thành animation chết.
+        // Hoàn thành animation chết (clip Reanim). Boom death tự quản lý riêng.
         if (currentState == ZombieState.Dying &&
+            !boomActive &&
             animationPlayer.IsFinished)
         {
             currentState = ZombieState.Dead;
@@ -661,6 +721,20 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         foreach (string name in heldReplacedParts)
             partRenderer.SetPartHidden(name, false);
+    }
+
+    /// <summary>Ẩn/hiện vật cầm (gậy...) mà không tạo mảnh bay.</summary>
+    protected void SetHeldItemsHidden(bool hidden)
+    {
+        foreach (string name in heldItemParts)
+            partRenderer.SetPartHidden(name, hidden);
+    }
+
+    /// <summary>Ẩn/hiện cẳng tay + bàn tay ngoài mà không tạo mảnh bay.</summary>
+    protected void SetDroppedArmsHidden(bool hidden)
+    {
+        foreach (string name in droppedArmParts)
+            partRenderer.SetPartHidden(name, hidden);
     }
 
     // =========================================================
@@ -1177,6 +1251,569 @@ public abstract class BaseZombieReanim : MonoBehaviour
     }
 
     // =========================================================
+    // 4. BOOM DEATH - CHÁY ĐEN (bom nổ, cherry bomb, jalapeno...)
+    // =========================================================
+
+    /// <summary>
+    /// Chết cháy đen: zombie biến thành bóng đen xì, đầu cháy rơi xuống,
+    /// thân vỡ vụn thành tro. Dùng sprite ZOMBIE_CHARRED* trong atlas.
+    ///
+    /// Hàm virtual: lớp con muốn hiệu ứng riêng thì override.
+    /// Trong override có thể dùng lại các hàm hỗ trợ:
+    ///   PrepareBoomDeath(), StartCharredSequence(), FinishBoomDeath(),
+    ///   PlayCustomDeathAnimation(...), base.DieBoom().
+    /// </summary>
+    public virtual void DieBoom()
+    {
+        if (!isReady || IsDeadOrDying)
+            return;
+
+        if (profile == null || profile.AtlasTexture == null)
+        {
+            Debug.LogWarning(
+                "ZombieReanim: Profile chưa có Atlas Texture, dùng animation chết thường.",
+                this);
+
+            Die();
+            return;
+        }
+
+        if (!PrepareBoomDeath())
+            return;
+
+        StartCharredSequence();
+    }
+
+    /// <summary>
+    /// Chuẩn bị chết cháy: hủy cửa tử, xử lý vật cầm, ẩn toàn bộ bộ phận Reanim,
+    /// chuyển sang trạng thái Dying. Trả về false nếu không thể chết lúc này.
+    /// </summary>
+    protected bool PrepareBoomDeath()
+    {
+        if (!isReady || IsDeadOrDying)
+            return false;
+
+        CancelHeadlessDoom();
+
+        deathLocked = false;
+        headlessDeathPending = false;
+        headlessFallDelayRemaining = 0f;
+
+        // Nón / xô / gậy... văng ra theo logic của từng loại zombie.
+        HandleHeldItemsOnDeath(true);
+
+        // Ẩn toàn bộ bộ phận (shadow vẫn giữ).
+        SetAllPartsHidden(true);
+        boomUsed = true;
+
+        currentState = ZombieState.Dying;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Dựng và chạy sequence cháy đen bằng sprite. Gọi sau PrepareBoomDeath().
+    /// </summary>
+    protected bool StartCharredSequence()
+    {
+        if (!BuildCharredObjects())
+        {
+            // Không dựng được -> coi như chết luôn, tránh kẹt ở Dying.
+            boomActive = false;
+            currentState = ZombieState.Dead;
+            deadTimer = 0f;
+            OnDeathStarted?.Invoke();
+            OnDeathFinished?.Invoke();
+            return false;
+        }
+
+        float crumbleDuration =
+            CharredBodyRects.Length / Mathf.Max(1f, profile.CharredCrumbleFps);
+
+        boomTime = 0f;
+
+        // Mốc an toàn: dù có lỗi gì cũng tự kết thúc.
+        boomDuration =
+            profile.CharredHoldTime +
+            crumbleDuration +
+            profile.CharredHeadDropDelay +
+            4f;
+
+        boomActive = true;
+        charredAlpha = 1f;
+        charredBodyFrame = -1;
+
+        // Đầu đứng yên trên thân, chỉ rơi thẳng xuống sau khi thân thành tro.
+        charredHeadPos = profile.CharredBodyOffset + profile.CharredHeadStart;
+        charredHeadVelY = 0f;
+        charredHeadGone = false;
+        charredHeadBounced = false;
+        charredHeadGoneTime = 0f;
+
+        TickBoomDeath(0f);
+
+        OnDeathStarted?.Invoke();
+
+        return true;
+    }
+
+    /// <summary>Kết thúc animation cháy đen: chuyển sang Dead để chạy fade/destroy.</summary>
+    protected void FinishBoomDeath()
+    {
+        if (!boomActive)
+            return;
+
+        boomActive = false;
+        currentState = ZombieState.Dead;
+        deadTimer = 0f;
+
+        OnDeathFinished?.Invoke();
+    }
+
+    private void TickBoomDeath(float dt)
+    {
+        if (charredRoot == null)
+        {
+            FinishBoomDeath();
+            return;
+        }
+
+        boomTime += dt;
+
+        int frameCount = CharredBodyRects.Length;
+        float crumbleDuration = frameCount / Mathf.Max(1f, profile.CharredCrumbleFps);
+        float crumbleTime = boomTime - profile.CharredHoldTime;
+        float k = Mathf.Clamp01(crumbleTime / crumbleDuration);
+
+        // ---- Thân: đứng đen xì rồi cháy thành than vụn rơi xuống ----
+        if (crumbleTime < 0f)
+        {
+            SetCharredBodyFrame(0);
+        }
+        else
+        {
+            int frame = Mathf.FloorToInt(crumbleTime * profile.CharredCrumbleFps);
+
+            if (frame >= frameCount)
+            {
+                if (charredBodyRenderer != null)
+                    charredBodyRenderer.enabled = false;
+            }
+            else
+            {
+                SetCharredBodyFrame(frame);
+            }
+        }
+
+        // ---- Đống than dưới chân ----
+        if (charredPile1Renderer != null)
+        {
+            bool show = crumbleTime >= 0f && !charredHeadGone;
+            charredPile1Renderer.enabled = show;
+
+            if (show)
+            {
+                float s = Mathf.Lerp(0.35f, 1f, k);
+                charredPile1Renderer.transform.localScale =
+                    new Vector3(s, s, 1f);
+            }
+        }
+
+        if (charredPile2Renderer != null)
+        {
+            bool show = crumbleTime >= 0f && !charredHeadGone;
+            charredPile2Renderer.enabled = show;
+
+            if (show)
+            {
+                charredPile2Renderer.transform.localScale =
+                    new Vector3(
+                        Mathf.Lerp(0.5f, 1f, k),
+                        Mathf.Max(0.05f, k),
+                        1f);
+            }
+        }
+
+        // ---- Đầu: đứng yên, chớp mắt 2 lần, rơi thẳng xuống, nảy 1 cái, rơi lại rồi ẩn cùng bãi tro ----
+        if (charredHeadRenderer != null && !charredHeadGone)
+        {
+            float dropStart =
+                profile.CharredHoldTime +
+                crumbleDuration +
+                profile.CharredHeadDropDelay;
+
+            if (boomTime >= dropStart)
+            {
+                charredHeadVelY -= profile.CharredHeadGravity * dt;
+                charredHeadPos.y += charredHeadVelY * dt;
+
+                float landY =
+                    profile.CharredBodyOffset.y + profile.CharredHeadLandY;
+
+                if (charredHeadPos.y <= landY)
+                {
+                    charredHeadPos.y = landY;
+
+                    if (!charredHeadBounced)
+                    {
+                        // Chạm đất lần 1: nảy lên 1 cái.
+                        charredHeadBounced = true;
+                        charredHeadVelY =
+                            -charredHeadVelY * profile.CharredHeadBounce;
+                    }
+                    else
+                    {
+                        // Chạm đất lần 2: ẩn luôn đầu (kèm mắt) và bãi tro.
+                        charredHeadGone = true;
+                        charredHeadGoneTime = boomTime;
+
+                        charredHeadRenderer.gameObject.SetActive(false);
+
+                        if (charredPile1Renderer != null)
+                            charredPile1Renderer.enabled = false;
+
+                        if (charredPile2Renderer != null)
+                            charredPile2Renderer.enabled = false;
+                    }
+                }
+            }
+
+            if (!charredHeadGone)
+            {
+                charredHeadRenderer.transform.localPosition =
+                    new Vector3(
+                        charredHeadPos.x / profile.PixelPerUnit,
+                        charredHeadPos.y / profile.PixelPerUnit,
+                        0f);
+
+                UpdateCharredEyes(crumbleTime);
+            }
+        }
+
+        ApplyCharredSorting();
+        ApplyCharredAlpha();
+
+        bool headFinished =
+            charredHeadGone &&
+            boomTime >= charredHeadGoneTime + profile.CharredEndPadding;
+
+        if (headFinished || boomTime >= boomDuration)
+            FinishBoomDeath();
+    }
+
+    /// <summary>
+    /// Chớp mắt 2 lần trong lúc thân đang cháy vụn:
+    /// mở -> khép hờ (EYES1) -> nhắm hẳn (EYES2) -> khép hờ -> mở.
+    /// </summary>
+    private void UpdateCharredEyes(float crumbleTime)
+    {
+        if (charredEyesRenderer == null)
+            return;
+
+        float duration = Mathf.Max(0.05f, profile.CharredBlinkDuration);
+
+        Sprite sprite = null;
+
+        for (int i = 0; i < 2; i++)
+        {
+            float start =
+                profile.CharredBlinkStart +
+                i * (duration + profile.CharredBlinkGap);
+
+            float u = (crumbleTime - start) / duration;
+
+            if (u >= 0f && u < 1f)
+            {
+                sprite = (u < 0.25f || u >= 0.75f)
+                    ? charredEyesHalfSprite
+                    : charredEyesClosedSprite;
+                break;
+            }
+        }
+
+        charredEyesRenderer.enabled = sprite != null;
+
+        if (sprite != null)
+            charredEyesRenderer.sprite = sprite;
+    }
+
+    private void SetCharredBodyFrame(int frame)
+    {
+        if (charredBodyRenderer == null ||
+            charredBodySprites == null ||
+            frame == charredBodyFrame)
+        {
+            return;
+        }
+
+        frame = Mathf.Clamp(frame, 0, charredBodySprites.Length - 1);
+
+        charredBodyFrame = frame;
+        charredBodyRenderer.sprite = charredBodySprites[frame];
+        charredBodyRenderer.enabled = true;
+    }
+
+    private bool BuildCharredObjects()
+    {
+        if (profile == null || profile.AtlasTexture == null)
+            return false;
+
+        DestroyCharred();
+
+        // Lấy sorting layer từ bộ phận zombie hiện có.
+        charredSortingLayerId = 0;
+
+        if (sortEntries != null)
+        {
+            for (int i = 0; i < sortEntries.Length; i++)
+            {
+                if (sortEntries[i].renderer != null)
+                {
+                    charredSortingLayerId =
+                        sortEntries[i].renderer.sortingLayerID;
+                    break;
+                }
+            }
+        }
+
+        charredRoot = new GameObject("CharredDeath");
+        charredRoot.transform.SetParent(transform, false);
+        charredRoot.transform.localPosition = Vector3.zero;
+        charredRoot.transform.localRotation = Quaternion.identity;
+        charredRoot.transform.localScale =
+            new Vector3(
+                profile.GlobalScale.x,
+                profile.GlobalScale.y,
+                1f);
+
+        float ppu = profile.PixelPerUnit;
+        Vector2 baseUnits = profile.CharredBodyOffset / ppu;
+
+        // Đống tro (pivot: giữa-đáy).
+        charredPile1Renderer = CreateCharredRenderer(
+            "Pile1",
+            MakeCharredSprite(CharredPile1Rect, new Vector2(0.5f, 0f)));
+
+        charredPile1Renderer.transform.localPosition =
+            new Vector3(baseUnits.x, baseUnits.y, 0f);
+
+        charredPile2Renderer = CreateCharredRenderer(
+            "Pile2",
+            MakeCharredSprite(CharredPile2Rect, new Vector2(0.5f, 0f)));
+
+        charredPile2Renderer.transform.localPosition =
+            new Vector3(baseUnits.x, baseUnits.y, 0f);
+
+        charredPile1Renderer.enabled = false;
+        charredPile2Renderer.enabled = false;
+
+        // Thân (pivot: giữa-đỉnh, đỉnh cố định, chân tan dần xuống đất).
+        charredBodySprites = new Sprite[CharredBodyRects.Length];
+
+        for (int i = 0; i < CharredBodyRects.Length; i++)
+        {
+            charredBodySprites[i] =
+                MakeCharredSprite(CharredBodyRects[i], new Vector2(0.5f, 1f));
+        }
+
+        charredBodyRenderer = CreateCharredRenderer("Body", charredBodySprites[0]);
+
+        charredBodyRenderer.transform.localPosition =
+            new Vector3(
+                baseUnits.x,
+                (profile.CharredBodyOffset.y + CharredBodyHeight) / ppu,
+                0f);
+
+        // Đầu (pivot: tâm).
+        charredHeadRenderer = CreateCharredRenderer(
+            "Head",
+            MakeCharredSprite(CharredHeadRect, new Vector2(0.5f, 0.5f)));
+
+        // Mắt chớp: đặt đè lên đôi mắt trắng của đầu (là object con của đầu).
+        charredEyesHalfSprite =
+            MakeCharredSprite(CharredEyes1Rect, new Vector2(0.5f, 0.5f));
+
+        charredEyesClosedSprite =
+            MakeCharredSprite(CharredEyes2Rect, new Vector2(0.5f, 0.5f));
+
+        charredEyesRenderer = CreateCharredRenderer("Eyes", charredEyesHalfSprite);
+        charredEyesRenderer.transform.SetParent(
+            charredHeadRenderer.transform, false);
+
+        charredEyesRenderer.transform.localPosition =
+            new Vector3(
+                profile.CharredEyesOffset.x / ppu,
+                profile.CharredEyesOffset.y / ppu,
+                0f);
+
+        charredEyesRenderer.enabled = false;
+
+        ApplyCharredSorting();
+        ApplyCharredAlpha();
+
+        return true;
+    }
+
+    private Sprite MakeCharredSprite(int[] rect, Vector2 pivot)
+    {
+        Texture2D atlas = profile.AtlasTexture;
+        float f = atlas.width / CharredAtlasSize;
+
+        Rect r = new Rect(
+            rect[0] * f,
+            (CharredAtlasSize - rect[1] - rect[3]) * f,
+            rect[2] * f,
+            rect[3] * f);
+
+        Sprite sprite = Sprite.Create(
+            atlas,
+            r,
+            pivot,
+            profile.PixelPerUnit * f,
+            0,
+            SpriteMeshType.FullRect);
+
+        charredSprites.Add(sprite);
+
+        return sprite;
+    }
+
+    private SpriteRenderer CreateCharredRenderer(string objectName, Sprite sprite)
+    {
+        GameObject go = new GameObject(objectName);
+        go.transform.SetParent(charredRoot.transform, false);
+
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingLayerID = charredSortingLayerId;
+
+        if (profile.SharedMaterial != null)
+            sr.sharedMaterial = profile.SharedMaterial;
+
+        return sr;
+    }
+
+    private int GetCharredSortingOrder(int index)
+    {
+        ZombieLayerManager layerManager = ZombieLayerManager.Instance;
+
+        return layerManager != null
+            ? layerManager.GetSortingOrder(
+                currentLane, index, transform.position.x)
+            : ((int)currentLane * 1000) + index;
+    }
+
+    private void ApplyCharredSorting()
+    {
+        if (charredRoot == null)
+            return;
+
+        if (charredPile1Renderer != null)
+            charredPile1Renderer.sortingOrder = GetCharredSortingOrder(1);
+
+        if (charredPile2Renderer != null)
+            charredPile2Renderer.sortingOrder = GetCharredSortingOrder(2);
+
+        if (charredBodyRenderer != null)
+            charredBodyRenderer.sortingOrder = GetCharredSortingOrder(10);
+
+        if (charredHeadRenderer != null)
+            charredHeadRenderer.sortingOrder = GetCharredSortingOrder(60);
+
+        if (charredEyesRenderer != null)
+            charredEyesRenderer.sortingOrder = GetCharredSortingOrder(61);
+    }
+
+    private void SetCharredAlpha(float alpha)
+    {
+        charredAlpha = Mathf.Clamp01(alpha);
+        ApplyCharredAlpha();
+    }
+
+    private void ApplyCharredAlpha()
+    {
+        Color c = new Color(1f, 1f, 1f, charredAlpha);
+
+        if (charredBodyRenderer != null) charredBodyRenderer.color = c;
+        if (charredHeadRenderer != null) charredHeadRenderer.color = c;
+        if (charredEyesRenderer != null) charredEyesRenderer.color = c;
+        if (charredPile1Renderer != null) charredPile1Renderer.color = c;
+        if (charredPile2Renderer != null) charredPile2Renderer.color = c;
+    }
+
+    private void SetAllPartsHidden(bool hidden)
+    {
+        if (partRenderer == null)
+            return;
+
+        IReadOnlyList<string> names = partRenderer.PartNames;
+
+        for (int i = 0; i < names.Count; i++)
+            partRenderer.SetPartHidden(names[i], hidden);
+    }
+
+    private void DestroyCharred()
+    {
+        if (charredRoot != null)
+        {
+            if (Application.isPlaying)
+                Destroy(charredRoot);
+            else
+                DestroyImmediate(charredRoot);
+        }
+
+        for (int i = 0; i < charredSprites.Count; i++)
+        {
+            if (charredSprites[i] == null)
+                continue;
+
+            if (Application.isPlaying)
+                Destroy(charredSprites[i]);
+            else
+                DestroyImmediate(charredSprites[i]);
+        }
+
+        charredSprites.Clear();
+
+        charredRoot = null;
+        charredBodyRenderer = null;
+        charredHeadRenderer = null;
+        charredEyesRenderer = null;
+        charredEyesHalfSprite = null;
+        charredEyesClosedSprite = null;
+        charredPile1Renderer = null;
+        charredPile2Renderer = null;
+        charredBodySprites = null;
+        charredBodyFrame = -1;
+    }
+
+    // ---- Menu test: chuột phải vào component trong Inspector (khi đang Play) ----
+
+    [ContextMenu("TEST: Boom Death (Play mode)")]
+    private void ContextTestBoomDeath()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("Hãy bấm Play trước khi test Boom Death.", this);
+            return;
+        }
+
+        DieBoom();
+    }
+
+    [ContextMenu("TEST: Reset Zombie (Play mode)")]
+    private void ContextTestReset()
+    {
+        if (!Application.isPlaying)
+        {
+            Debug.LogWarning("Hãy bấm Play trước khi Reset.", this);
+            return;
+        }
+
+        ResetZombie();
+    }
+
+    // =========================================================
     // HEALTH
     // =========================================================
 
@@ -1220,8 +1857,20 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         debrisObjects.Clear();
 
+        // Dọn boom death (nếu có).
+        DestroyCharred();
+        boomActive = false;
+        boomTime = 0f;
+        charredAlpha = 1f;
+
         partRenderer.ClearOverrides();
         partRenderer.SetAlpha(1f);
+
+        if (boomUsed)
+        {
+            SetAllPartsHidden(false);
+            boomUsed = false;
+        }
 
         ApplyInitialPartState();
 
@@ -1296,6 +1945,10 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         partRenderer.SetAlpha(1f - k);
 
+        // Mờ dần cả sprite cháy đen.
+        if (charredRoot != null)
+            SetCharredAlpha(1f - k);
+
         if (k >= 1f &&
             destroyAfterFade &&
             !destroyQueued)
@@ -1312,6 +1965,9 @@ public abstract class BaseZombieReanim : MonoBehaviour
     private void Cleanup()
     {
         isReady = false;
+
+        DestroyCharred();
+        boomActive = false;
 
         if (partRenderer != null)
         {

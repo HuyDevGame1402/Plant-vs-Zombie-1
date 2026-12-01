@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 /// <summary>
 /// Chứa cấu hình animation và rendering
@@ -63,6 +62,62 @@ public class ZombieAnimationProfile : ScriptableObject
     [SerializeField]
     private Vector2 shadowOffset = Vector2.zero;
 
+
+    [Header("Boom Death (cháy đen)")]
+
+    [Tooltip("Thời gian (giây) zombie đứng đen xì trước khi thân bắt đầu cháy vụn.")]
+    [SerializeField]
+    private float charredHoldTime = 0.45f;
+
+    [Tooltip("Tốc độ phát 10 frame thân cháy vụn (frame/giây).")]
+    [SerializeField]
+    private float charredCrumbleFps = 10f;
+
+    [Tooltip("Dịch cả cụm cháy đen so với chân zombie (pixel atlas, +Y là lên).")]
+    [SerializeField]
+    private Vector2 charredBodyOffset = Vector2.zero;
+
+    [Tooltip("Vị trí tâm đầu cháy (pixel, tính từ chân). Đầu đứng yên ở đây cho tới khi thân cháy xong.")]
+    [SerializeField]
+    private Vector2 charredHeadStart = new Vector2(-22f, 118f);
+
+    [Tooltip("Độ lệch tâm của cặp mắt chớp so với tâm đầu (pixel). Chỉnh nếu mắt chớp bị lệch.")]
+    [SerializeField]
+    private Vector2 charredEyesOffset = new Vector2(-8f, -0.5f);
+
+    [Tooltip("Mắt bắt đầu chớp lần 1 sau khi thân bắt đầu cháy vụn (giây).")]
+    [SerializeField]
+    private float charredBlinkStart = 0.1f;
+
+    [Tooltip("Thời gian của mỗi lần chớp (giây).")]
+    [SerializeField]
+    private float charredBlinkDuration = 0.24f;
+
+    [Tooltip("Khoảng nghỉ giữa 2 lần chớp (giây).")]
+    [SerializeField]
+    private float charredBlinkGap = 0.12f;
+
+    [Tooltip("Chờ bao lâu sau khi thân cháy xong thì đầu rơi (giây).")]
+    [SerializeField]
+    private float charredHeadDropDelay = 0.1f;
+
+    [Tooltip("Trọng lực khi đầu rơi thẳng xuống (pixel/giây²).")]
+    [SerializeField]
+    private float charredHeadGravity = 1200f;
+
+    [Tooltip("Độ nảy của đầu ở lần chạm đất đầu tiên (0 = không nảy, 0.5 = nảy bằng nửa vận tốc rơi).")]
+    [SerializeField]
+    private float charredHeadBounce = 0.5f;
+
+    [Tooltip("Độ cao tâm đầu khi chạm đất (pixel, từ chân). Chạm lần 2 là đầu và bãi tro ẩn luôn.")]
+    [SerializeField]
+    private float charredHeadLandY = 24f;
+
+    [Tooltip("Thời gian chờ sau khi đầu và bãi tro ẩn rồi mới coi là chết hẳn (giây).")]
+    [SerializeField]
+    private float charredEndPadding = 0.35f;
+
+
     [Header("Extensions")]
 
     [SerializeField]
@@ -93,6 +148,33 @@ public class ZombieAnimationProfile : ScriptableObject
     public string ShadowImageId => shadowImageId;
 
     public Vector2 ShadowOffset => shadowOffset;
+
+    // Boom Death
+    public float CharredHoldTime => charredHoldTime;
+
+    public float CharredCrumbleFps => charredCrumbleFps;
+
+    public Vector2 CharredBodyOffset => charredBodyOffset;
+
+    public Vector2 CharredHeadStart => charredHeadStart;
+
+    public Vector2 CharredEyesOffset => charredEyesOffset;
+
+    public float CharredBlinkStart => charredBlinkStart;
+
+    public float CharredBlinkDuration => charredBlinkDuration;
+
+    public float CharredBlinkGap => charredBlinkGap;
+
+    public float CharredHeadDropDelay => charredHeadDropDelay;
+
+    public float CharredHeadGravity => charredHeadGravity;
+
+    public float CharredHeadBounce => charredHeadBounce;
+
+    public float CharredHeadLandY => charredHeadLandY;
+
+    public float CharredEndPadding => charredEndPadding;
 
 
     // =====================================================
