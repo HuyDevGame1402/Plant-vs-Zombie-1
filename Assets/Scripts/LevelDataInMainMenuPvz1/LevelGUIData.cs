@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 [Serializable]
@@ -6,6 +6,7 @@ public class LevelGUIData
 {
     [Header("Level Information")]
     public int level;
+    public int realLevel;   // Level thực tế (1, 2, 3... 30...)
 
     [Header("GUI Background")]
     public Color grayColor = new Color32(157, 157, 157, 255);

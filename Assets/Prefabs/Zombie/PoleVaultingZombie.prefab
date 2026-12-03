@@ -9,11 +9,11 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3336423131485165055}
-  - component: {fileID: 6902614370235081034}
   - component: {fileID: 8326857310790679864}
   - component: {fileID: 5647432261944985864}
   - component: {fileID: 1063406904597554479}
   - component: {fileID: 2593405869451258395}
+  - component: {fileID: 2486504474596851478}
   m_Layer: 2
   m_Name: PoleVaultingZombie
   m_TagString: Zombie
@@ -38,21 +38,6 @@ Transform:
   - {fileID: 1409458273749351699}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6902614370235081034
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3402629216194112517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9fa96171c11b3e74dbcdbf7f77a5f355, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  zombie: {fileID: 6005539424141799798}
-  attackTrigger: {fileID: 6341532637704286307}
-  moveSpeed: 0.5
 --- !u!114 &8326857310790679864
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,6 +197,23 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &2486504474596851478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3402629216194112517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a5080f40f9f7674d859aa3a90d84a99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  zombie: {fileID: 6005539424141799798}
+  attackTrigger: {fileID: 6341532637704286307}
+  moveSpeed: 0.3
+  runSpeed: 0.5
+  hitColliders: []
 --- !u!1 &4520076659508257490
 GameObject:
   m_ObjectHideFlags: 0

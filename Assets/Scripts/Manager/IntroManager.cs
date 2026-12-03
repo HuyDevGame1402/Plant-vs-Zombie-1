@@ -21,6 +21,13 @@ public class IntroManager : MonoBehaviour
             map3Lane.SetActive(false);
             map3Cut.SetActive(false);
         }
+        else if(level == 2)
+        {
+            mapEmpty.SetActive(true);
+            mapFull.SetActive(false);
+            map3Lane.SetActive(false);
+            map3Cut.SetActive(false);
+        }
 
         else if(level == 3)
         {

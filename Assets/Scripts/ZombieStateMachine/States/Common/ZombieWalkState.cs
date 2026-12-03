@@ -1,20 +1,25 @@
-using UnityEngine;
+﻿using UnityEngine;
 using PvZ.Data;
 
 public class ZombieWalkState : ZombieState
 {
-    private readonly TriggerAttackZombie attackTrigger;
-    private readonly float moveSpeed;
+    protected readonly TriggerAttackZombie attackTrigger;
+    protected readonly float moveSpeed;
+
+    // Cây vừa nhảy qua: bỏ qua cho tới khi nó ra khỏi vùng tấn công.
+    private GameObject ignoredTarget;
 
     public ZombieWalkState(
         BaseZombieReanim zombie,
         ZombieStateMachine stateMachine,
         TriggerAttackZombie attackTrigger,
-        float moveSpeed)
+        float moveSpeed,
+        GameObject ignoredTarget = null)
         : base(zombie, stateMachine)
     {
         this.attackTrigger = attackTrigger;
         this.moveSpeed = moveSpeed;
+        this.ignoredTarget = ignoredTarget;
     }
 
     public override void Enter()
@@ -30,16 +35,18 @@ public class ZombieWalkState : ZombieState
             return;
 
         GameObject target = attackTrigger.CurrentTargetPlant;
+
+        if (ignoredTarget != null)
+        {
+            if (target == ignoredTarget)
+                target = null;          // vẫn là cây đã nhảy qua -> bỏ qua
+            else
+                ignoredTarget = null;   // cây đó đã ra khỏi vùng -> hết bỏ qua
+        }
+
         if (IsValidTarget(target))
         {
-            stateMachine.ChangeState(
-                new ZombieAttackState(
-                    zombie,
-                    stateMachine,
-                    attackTrigger,
-                    moveSpeed,
-                    GetZombieStats())
-            );
+            OnTargetDetected(target);
             return;
         }
 
@@ -47,6 +54,21 @@ public class ZombieWalkState : ZombieState
             return;
 
         zombie.transform.position += Vector3.left * moveSpeed * Time.deltaTime;
+    }
+
+    protected virtual void OnTargetDetected(GameObject target)
+    {
+        stateMachine.ChangeState(CreateAttackState());
+    }
+
+    protected ZombieState CreateAttackState()
+    {
+        return new ZombieAttackState(
+            zombie,
+            stateMachine,
+            attackTrigger,
+            moveSpeed,
+            GetZombieStats());
     }
 
     private ZombieStatsAsset GetZombieStats()

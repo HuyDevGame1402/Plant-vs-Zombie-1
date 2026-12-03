@@ -6,7 +6,7 @@ using UnityEngine;
 /// Pole Vaulting Zombie = zombie dùng file reanim riêng.
 ///
 /// CÓ GẬY  : chạy bằng clip run, có thể nhảy.
-/// MẤT GẬY : đi bằng clip walk bình thường.
+/// MẤT GẬY : đi bằng clip walk (zombie này không có walk2).
 ///
 /// Lưu ý:
 /// - Mất tay KHÔNG làm mất gậy.
@@ -18,8 +18,8 @@ using UnityEngine;
 /// - Ngoại lệ: luồng chết mất đầu (DieHeadless) giữ logic cũ,
 ///   gậy rơi thành mảnh bay trong HandleHeldItemsOnDeath.
 ///
-/// Yêu cầu: BaseZombieReanim phải có SetHeldItemsHidden(bool)
-/// và SetDroppedArmsHidden(bool).
+/// Yêu cầu: BaseZombieReanim phải có SetHeldItemsHidden(bool),
+/// SetDroppedArmsHidden(bool) và WalkWithoutBlend().
 /// </summary>
 public class PoleVaultingZombieReanim : BaseZombieReanim
 {
@@ -41,6 +41,9 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     [SerializeField] private string poleTrack = "Zombie_polevaulter_pole";
     [SerializeField] private string runClip = "run";
     [SerializeField] private string jumpClip = "jump";
+
+    [Tooltip("Clip đi bộ khi đã mất gậy. Zombie này không có walk2.")]
+    [SerializeField] private string walkAfterPoleClip = "walk";
 
     [Header("Tay cầm gậy (ẩn khi rụng đầu lúc còn gậy)")]
     [Tooltip("Tên track cần ẩn cùng gậy. Chỉnh trong Inspector nếu tay vẫn còn hiện.")]
@@ -134,10 +137,11 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         jumping = false;
     }
 
-    // Còn gậy -> run. Mất gậy -> walk bình thường.
+    // Còn gậy -> run. Mất gậy -> walk.
+    // Không dùng defaultWalkClip vì nó có thể là "walk2" (zombie này không có clip đó).
     protected override string ResolveWalkClip(string defaultWalkClip)
     {
-        return hasPole ? runClip : defaultWalkClip;
+        return hasPole ? runClip : walkAfterPoleClip;
     }
 
     // =========================================================
@@ -216,54 +220,21 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         return true;
     }
 
-    private void FinishJump()
-    {
-        jumping = false;
-
-        // Nhảy xong thì bỏ gậy.
-        DiscardPole();
-
-        // Bù khoảng thân đã dịch trong clip jump.
-        Transform moveRoot =
-            transform.parent != null ? transform.parent : transform;
-
-        float scale = Profile.GlobalScale.x / Profile.PixelPerUnit;
-
-        moveRoot.position += Vector3.left * (jumpLandingShift * scale);
-
-        Walk();
-
-        OnJumpFinished?.Invoke();
-    }
-
     // =========================================================
     // HOOKS
     // =========================================================
 
     /// <summary>
     /// Cố ý không làm gì khi mất tay.
-    ///
-    /// Quan trọng:
-    /// - Không gọi LosePole().
-    /// - Không gọi DropHeldItems().
-    /// - Không thay đổi hasPole.
-    ///
-    /// Nếu zombie còn gậy trước khi mất tay thì sau khi mất tay
-    /// vẫn còn gậy.
-    ///
-    /// Nếu zombie đã mất gậy từ trước thì vẫn không có gậy.
+    /// Việc mất tay và việc mất gậy là hai trạng thái độc lập.
     /// </summary>
     protected override void OnArmLostHook()
     {
-        // Không xử lý gậy ở đây.
-        // Việc mất tay và việc mất gậy là hai trạng thái độc lập.
     }
 
     /// <summary>
-    /// Gọi bên trong DetachHead() cho mọi nguyên nhân rụng đầu
-    /// (bị bắn, hết cửa tử, phím test...).
+    /// Gọi bên trong DetachHead() cho mọi nguyên nhân rụng đầu.
     /// Đang cầm gậy -> ẩn tay cầm gậy + ẩn gậy ngay lúc rụng đầu.
-    /// Không cầm gậy -> chỉ rụng đầu.
     /// </summary>
     protected override void OnHeadDetachedHook()
     {
@@ -319,25 +290,37 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     }
 
     // =========================================================
-    // PHÁT ANIMATION
+    // ROOT DI CHUYỂN
     // =========================================================
 
     private Transform moveRootCache;
     private Vector3 startPos;
     private bool startCaptured;
 
+    /// <summary>
+    /// Lấy root di chuyển (cùng root mà ApplyGroundMotion dùng khi walk).
+    /// Tự khởi tạo cache nên đường nào gọi (phím test hay AI) cũng đúng.
+    /// </summary>
+    private Transform GetMoveRoot()
+    {
+        if (moveRootCache == null)
+            moveRootCache = transform.parent != null ? transform.parent : transform;
+
+        return moveRootCache;
+    }
+
     private void CaptureStart()
     {
         if (startCaptured)
             return;
 
-        moveRootCache =
-            transform.parent != null ? transform.parent : transform;
-
-        startPos = moveRootCache.position;
-
+        startPos = GetMoveRoot().position;
         startCaptured = true;
     }
+
+    // =========================================================
+    // PHÁT ANIMATION
+    // =========================================================
 
     public void Play(PoleAnimation animation)
     {
@@ -425,7 +408,7 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
         ResetZombie();
 
-        moveRootCache.position = startPos;
+        GetMoveRoot().position = startPos;
     }
 
     // =========================================================
@@ -460,12 +443,17 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     protected override void OnTick(float dt)
     {
-        // Nhảy xong -> bỏ gậy, chuyển sang walk.
-        if (jumping &&
-            State == ZombieState.Jump &&
-            CurrentClipFinished)
+        // Kết thúc nhảy SỚM 2 frame để pose không kịp nội suy sang frame đầu clip walk.
+        if (jumping && State == ZombieState.Jump)
         {
-            FinishJump();
+            float frame = CurrentClipFrame;
+            float length = CurrentClipLengthFrames;
+            bool reachedEnd =
+                CurrentClipFinished ||
+                (length > 2f && frame >= length - 2f);
+
+            if (reachedEnd)
+                FinishJump();
         }
 
         // Đang ăn thì bỏ gậy.
@@ -488,6 +476,28 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
         if (ResetPressed())
             ResetToStart();
+    }
+
+    private void FinishJump()
+    {
+        if (!jumping)
+            return;
+
+        jumping = false;
+
+        DiscardPole();
+
+        // Luôn dịch root bù offset của clip jump, dù nhảy do phím test hay do AI gọi.
+        float scale = Profile.GlobalScale.x / Profile.PixelPerUnit;
+        float shift = jumpLandingShift * scale;
+
+        GetMoveRoot().position += Vector3.left * shift;
+
+        // Chuyển sang walk KHÔNG blend từ pose cuối của jump,
+        // tránh bị cộng dồn offset (kéo ra xa rồi giật về).
+        WalkWithoutBlend();
+
+        OnJumpFinished?.Invoke();
     }
 
     private static bool DigitPressed(int index)

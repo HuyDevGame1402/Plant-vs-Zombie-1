@@ -44,5 +44,5 @@ MonoBehaviour:
     speedUnit: mVelX per update
   chilledSpeedMultiplier: 0.4
   canLoseBodyParts: 1
-  armDropHealthRatio: 0.6666667
-  headDropHealthRatio: 0.33333334
+  armDropHealthRatio: 0.5525
+  headDropHealthRatio: 0

@@ -3,16 +3,16 @@
 public class NormalZombieAI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private BaseZombieReanim zombie;
-    [SerializeField] private TriggerAttackZombie attackTrigger;
-
-    private ZombieStateMachine stateMachine;
-    private bool initialized;
+    [SerializeField] protected BaseZombieReanim zombie;
+    [SerializeField] protected TriggerAttackZombie attackTrigger;
 
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 0.3f;
+    [SerializeField] protected float moveSpeed = 0.3f;
 
-    private void Awake()
+    protected ZombieStateMachine stateMachine;
+    private bool initialized;
+
+    protected virtual void Awake()
     {
         if (zombie == null)
             zombie = GetComponent<BaseZombieReanim>();
@@ -42,10 +42,13 @@ public class NormalZombieAI : MonoBehaviour
 
     private void InitializeStateMachine()
     {
-        stateMachine.Initialize(
-            new ZombieWalkState(zombie, stateMachine, attackTrigger, moveSpeed)
-        );
-
+        stateMachine.Initialize(CreateInitialState());
         initialized = true;
+    }
+
+    // Zombie đặc biệt override hàm này để đổi state khởi đầu.
+    protected virtual ZombieState CreateInitialState()
+    {
+        return new ZombieWalkState(zombie, stateMachine, attackTrigger, moveSpeed);
     }
 }

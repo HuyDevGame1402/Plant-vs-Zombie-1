@@ -58,6 +58,14 @@ public abstract class BaseZombieReanim : MonoBehaviour
     [SerializeField] private float walkSpeed = 0.3f;
 
     private float requestedWalkSpeed = -1f;
+    // Theo dõi clip/thời gian của lần cộng ground motion trước,
+    // để bỏ qua frame mà clip bị đổi hoặc phát lại.
+    private ReanimData.ReanimClip groundClip;
+    private float groundClipTime;
+
+    // Bật khi cần chuyển clip mà KHÔNG nội suy từ pose clip trước
+    // (vd. jump -> walk, vì pose cuối của jump mang offset lớn).
+    private bool noBlendNextTick;
 
     [Header("Sau khi chết")]
     [SerializeField] private bool fadeAfterDeath = true;
@@ -320,6 +328,18 @@ public abstract class BaseZombieReanim : MonoBehaviour
     protected bool CurrentClipFinished =>
         animationPlayer != null && animationPlayer.IsFinished;
 
+    /// <summary>Số frame đã phát trong clip hiện tại (0 = đầu clip).</summary>
+    protected float CurrentClipFrame =>
+        animationPlayer != null && data != null
+            ? animationPlayer.ClipTime * data.Fps
+            : 0f;
+
+    /// <summary>Độ dài clip hiện tại tính bằng frame.</summary>
+    protected float CurrentClipLengthFrames =>
+        animationPlayer != null && animationPlayer.CurrentClip != null
+            ? animationPlayer.CurrentClip.Length
+            : 0f;
+
     protected void PlayClip(string clip, bool loop, ZombieState state)
     {
         if (!isReady || animationPlayer == null || IsDeadOrDying) return;
@@ -389,11 +409,15 @@ public abstract class BaseZombieReanim : MonoBehaviour
                 GetGroundMotionAnimationRate();
         }
 
-        animationPlayer.BlendDuration = blendDuration;
+        // Lần chuyển jump -> walk: không blend từ pose cuối của jump.
+        animationPlayer.BlendDuration =
+            noBlendNextTick ? 0f : blendDuration;
 
         float previousClipTime = animationPlayer.ClipTime;
 
         animationPlayer.Tick(dt);
+
+        noBlendNextTick = false;
 
         // The compiled Reanim marks anim_eat as a 40-frame clip and has no
         // separate bite marker, so one completed clip loop is one chew.
@@ -446,18 +470,36 @@ public abstract class BaseZombieReanim : MonoBehaviour
         }
 
         // Di chuyển theo Ground Track.
+        // Chỉ cộng delta khi frame trước cũng đang ở CÙNG clip và thời gian đi tiến.
+        // Frame đổi clip / phát lại clip (vd. nhảy xong -> Walk()) thì chỉ ghi nhận,
+        // không cộng, vì thời gian trước thuộc clip khác.
         if (currentState == ZombieState.Walk &&
             data.GroundTrack != null)
         {
-            ApplyGroundMotion(
-                previousClipTime,
-                animationPlayer.ClipTime);
+            ReanimData.ReanimClip clip = animationPlayer.CurrentClip;
+            float time = animationPlayer.ClipTime;
+
+            bool continuing =
+                groundClip != null &&
+                ReferenceEquals(clip, groundClip) &&
+                time >= groundClipTime;
+
+            if (continuing)
+                ApplyGroundMotion(groundClipTime, time);
+
+            groundClip = clip;
+            groundClipTime = time;
         }
-        else if (currentState == ZombieState.Walk &&
-                 moveWhileWalking)
+        else
         {
-            transform.position +=
-                Vector3.left * (walkSpeed * animationSpeed * dt);
+            groundClip = null;
+
+            if (currentState == ZombieState.Walk &&
+                moveWhileWalking)
+            {
+                transform.position +=
+                    Vector3.left * (walkSpeed * animationSpeed * dt);
+            }
         }
 
         partRenderer.Render();
@@ -841,6 +883,24 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         //PlayAction("walk", chosenWalkClip);
         PlayAction("walk", ResolveWalkClip(chosenWalkClip));
+    }
+
+    /// <summary>
+    /// Chuyển sang walk ngay, không nội suy từ pose clip trước.
+    /// Dùng sau khi nhảy: pose cuối của jump mang offset lớn,
+    /// nếu blend sang walk thì zombie bị kéo lệch rồi giật lại.
+    /// </summary>
+    protected void WalkWithoutBlend()
+    {
+        if (!isReady || animationPlayer == null || IsDeadOrDying)
+            return;
+
+        noBlendNextTick = true;
+
+        // Đặt trước Play để snapshot pose không bị blend.
+        animationPlayer.BlendDuration = 0f;
+
+        Walk();
     }
 
     public void SetWalkMotionSpeed(float speed)
@@ -1885,6 +1945,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         deathLocked = false;
         destroyQueued = false;
+        noBlendNextTick = false;
 
         deadTimer = 0f;
         currentHealth = maxHealth;

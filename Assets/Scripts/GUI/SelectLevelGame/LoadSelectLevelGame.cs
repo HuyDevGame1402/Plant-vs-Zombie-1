@@ -14,6 +14,7 @@ public enum LevelEnvironmentType
 
 public class LoadSelectLevelGame : MonoBehaviour
 {
+    public LoadSelectLevelGame Instance { get; private set; }
     [SerializeField] private List<LevelGUIDatabaseSO> levelDataGUI;
     [SerializeField] private Transform containerLevelGUI;
 
@@ -33,8 +34,21 @@ public class LoadSelectLevelGame : MonoBehaviour
     private RectTransform plantRect;
     private Image zombieImage;
     private RectTransform zombieRect;
+    private Transform levelTransform;
 
     private bool isChanging;
+
+    public LevelEnvironmentType type;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        ChangeEnvironment(LevelEnvironmentType.Day);
+    }
 
     /// <summary>
     /// Gọi từ nút Day/Night/Pool/Fog/Roof:
@@ -43,7 +57,7 @@ public class LoadSelectLevelGame : MonoBehaviour
     public void ChangeEnvironment(LevelEnvironmentType type)
     {
         if (isChanging) return; // đang chuyển thì bỏ qua click thêm
-
+        this.type = type;
         // Nếu chưa gán contentRect thì load luôn như cũ, không animation
         if (contentRect == null)
         {
@@ -106,7 +120,7 @@ public class LoadSelectLevelGame : MonoBehaviour
 
         for (int i = 0; i < containerLevelGUI.childCount; i++)
         {
-            Transform levelTransform = containerLevelGUI.GetChild(i);
+            levelTransform = containerLevelGUI.GetChild(i);
 
             // Map Image
             mapImage = levelTransform.Find("Map").GetComponent<Image>();
@@ -126,6 +140,11 @@ public class LoadSelectLevelGame : MonoBehaviour
 
             plantImage.sprite = levelData.levels[i].plantImage;
             plantRect.localScale = levelData.levels[i].plantImageScale;
+
+            if(levelTransform.Find("ButtonPlay") != null && levelTransform.Find("ButtonPlay").GetComponent<OnClickStartLevel>() != null)
+            {
+                levelTransform.Find("ButtonPlay").GetComponent<OnClickStartLevel>().level = levelData.levels[i].realLevel;
+            }
 
             // Zombie Image
             if (levelTransform.Find("Zombie") == null)

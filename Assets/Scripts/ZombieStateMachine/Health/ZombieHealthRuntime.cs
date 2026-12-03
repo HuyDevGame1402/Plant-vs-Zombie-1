@@ -43,6 +43,8 @@ namespace PvZ.Data
         public bool IsDead => dead;
         public int ArmorCount => currentArmorHealth.Length;
 
+        [SerializeField] private int countAttackAfterEmptyHealth = 2;
+
         private void Awake() => Initialize();
 
         /// <summary>Sets this instance back to the health values stored in its stats asset.</summary>
@@ -107,8 +109,18 @@ namespace PvZ.Data
         /// Applies non-negative damage. Returns the amount that reached body health.
         /// Armor absorbs damage in array order; any overflow continues into the body in this hit.
         /// </summary>
-        public int ApplyDamage(int damage)
+        public int ApplyDamage(int damage, bool isBomb = false)
         {
+
+            if(currentBodyHealth <= 0 && countAttackAfterEmptyHealth > 0 && isBomb == false)
+            {
+                countAttackAfterEmptyHealth--;
+                if(countAttackAfterEmptyHealth == 0)
+                {
+                    FinishDeath();
+                }
+            }
+
             if (stats == null || dead || damage <= 0) return 0;
 
             int remainingDamage = damage;
@@ -128,8 +140,8 @@ namespace PvZ.Data
             currentBodyHealth -= bodyDamage;
             CheckBodyTransitions(bodyBefore, currentBodyHealth);
 
-            if (currentBodyHealth <= 0 && !dead)
-                FinishDeath();
+            //if (currentBodyHealth <= 0 && !dead)
+            //    FinishDeath();
 
             return bodyDamage;
         }

@@ -20,25 +20,25 @@ MonoBehaviour:
     startingLevel: 1
     firstAllowedWave: 1
   - zombieType: 1
-    prefab: {fileID: 0}
+    prefab: {fileID: 6251804991974360897, guid: 2ec3f1a2f4ec859489deebf8d308e802, type: 3}
     zombieValue: 1
     pickWeight: 0
     startingLevel: 1
     firstAllowedWave: 1
   - zombieType: 2
-    prefab: {fileID: 0}
+    prefab: {fileID: 7361736310880960699, guid: e2f7bfaec5cc20a4790ef8393c2278e2, type: 3}
     zombieValue: 2
     pickWeight: 4000
     startingLevel: 3
     firstAllowedWave: 1
   - zombieType: 3
-    prefab: {fileID: 0}
+    prefab: {fileID: 3402629216194112517, guid: 8a8fa0555b9834b4b9612a7c92ced494, type: 3}
     zombieValue: 2
     pickWeight: 2000
     startingLevel: 6
     firstAllowedWave: 5
   - zombieType: 4
-    prefab: {fileID: 0}
+    prefab: {fileID: 2522795182632948529, guid: 6386fabc961f97645b10b2b575b57cf7, type: 3}
     zombieValue: 4
     pickWeight: 3000
     startingLevel: 8

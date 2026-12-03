@@ -1147,6 +1147,7 @@ GameObject:
   - component: {fileID: 291078504}
   - component: {fileID: 291078503}
   - component: {fileID: 291078506}
+  - component: {fileID: 291078507}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -1268,6 +1269,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &291078507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291078501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &296056861
 GameObject:
   m_ObjectHideFlags: 0
@@ -1833,6 +1847,7 @@ GameObject:
   - component: {fileID: 323938788}
   - component: {fileID: 323938787}
   - component: {fileID: 323938790}
+  - component: {fileID: 323938791}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -1954,6 +1969,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &323938791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 323938785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &350822436
 GameObject:
   m_ObjectHideFlags: 0
@@ -2923,6 +2951,7 @@ GameObject:
   - component: {fileID: 633795123}
   - component: {fileID: 633795122}
   - component: {fileID: 633795125}
+  - component: {fileID: 633795126}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -3044,6 +3073,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &633795126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633795120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &669822723
 GameObject:
   m_ObjectHideFlags: 0
@@ -4119,6 +4161,7 @@ GameObject:
   - component: {fileID: 848906961}
   - component: {fileID: 848906960}
   - component: {fileID: 848906963}
+  - component: {fileID: 848906964}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -4240,6 +4283,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &848906964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 848906958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &852224128
 GameObject:
   m_ObjectHideFlags: 0
@@ -7620,6 +7676,7 @@ GameObject:
   - component: {fileID: 1306322346}
   - component: {fileID: 1306322345}
   - component: {fileID: 1306322348}
+  - component: {fileID: 1306322349}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -7741,6 +7798,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1306322349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306322343}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &1332412962
 GameObject:
   m_ObjectHideFlags: 0
@@ -8350,6 +8420,7 @@ GameObject:
   - component: {fileID: 1397132537}
   - component: {fileID: 1397132536}
   - component: {fileID: 1397132539}
+  - component: {fileID: 1397132540}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -8471,6 +8542,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1397132540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1397132534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &1401330121
 GameObject:
   m_ObjectHideFlags: 0
@@ -9021,6 +9105,7 @@ MonoBehaviour:
   hiddenY: 1000
   moveUpDuration: 0.35
   moveDownDuration: 0.45
+  type: 1
 --- !u!1 &1437293297
 GameObject:
   m_ObjectHideFlags: 0
@@ -10970,6 +11055,7 @@ GameObject:
   - component: {fileID: 1660890236}
   - component: {fileID: 1660890235}
   - component: {fileID: 1660890238}
+  - component: {fileID: 1660890239}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -11091,6 +11177,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1660890239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660890233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &1678942586
 GameObject:
   m_ObjectHideFlags: 0
@@ -13202,6 +13301,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1961085764}
   m_CullTransparentMesh: 1
+--- !u!1 &1964455408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1964455409}
+  - component: {fileID: 1964455410}
+  m_Layer: 0
+  m_Name: 'LevelSceneManager '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1964455409
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964455408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1964455410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1964455408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ed2e380fc57eab42827a0ff75395eb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameplayScenePrefix: LevelIntroGamePvz1
+  guiGame: {fileID: 1537521286}
+  cover: {fileID: 1064030724}
+  selectLevelGui: {fileID: 1432227759}
 --- !u!1 &2000308394
 GameObject:
   m_ObjectHideFlags: 0
@@ -13523,6 +13670,7 @@ MonoBehaviour:
   flickProjectionTime: 0.22
   maxLevelsPerFlick: 4
   snapSmoothTime: 0.22
+  playButtonName: ButtonPlay
   onCenterChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -13959,6 +14107,7 @@ GameObject:
   - component: {fileID: 2092868388}
   - component: {fileID: 2092868387}
   - component: {fileID: 2092868390}
+  - component: {fileID: 2092868391}
   m_Layer: 5
   m_Name: ButtonPlay
   m_TagString: Untagged
@@ -14080,6 +14229,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &2092868391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2092868385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 123a9e01a68795b4a8b798c360b5f2e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  level: 0
 --- !u!1 &2119081454
 GameObject:
   m_ObjectHideFlags: 0
@@ -14241,3 +14403,4 @@ SceneRoots:
   - {fileID: 1889684718}
   - {fileID: 1432227763}
   - {fileID: 228811018}
+  - {fileID: 1964455409}

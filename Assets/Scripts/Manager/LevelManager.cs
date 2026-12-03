@@ -22,6 +22,15 @@ public class LevelManager : MonoBehaviour
     {
         Instance = this;
 
+        if(LevelSceneManager.Instance != null)
+        {
+            currentLevel = LevelSceneManager.Instance.levelSelect;
+        }
+        else
+        {
+           Debug.LogWarning("LevelSceneManager.Instance is null. Using default currentLevel.");
+        }
+
         if(introManager != null)
         {
             introManager.SetupMapBase(currentLevel);
