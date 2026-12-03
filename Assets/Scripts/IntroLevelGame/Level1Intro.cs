@@ -37,6 +37,7 @@ public class Level1Intro : MonoBehaviour, ILevelIntro
 
     public IEnumerator PlayIntro()
     {
+        spawnWaveZombie.GetComponent<CampaignWaveSpawner>().debugSkipInitialCountdown = true;
         // 1. Chạy camera Intro
         yield return StartCoroutine(
             cameraIntroController.PlayCameraIntro()

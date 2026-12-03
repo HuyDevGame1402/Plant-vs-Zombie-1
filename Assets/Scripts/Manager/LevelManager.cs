@@ -1,5 +1,4 @@
-﻿
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -22,6 +21,11 @@ public class LevelManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        if(introManager != null)
+        {
+            introManager.SetupMapBase(currentLevel);
+        }
     }
 
     private void Start()

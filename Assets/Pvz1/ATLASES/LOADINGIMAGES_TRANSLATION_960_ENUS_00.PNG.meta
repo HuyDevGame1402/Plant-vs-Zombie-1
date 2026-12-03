@@ -164,6 +164,69 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: LOADINGIMAGES_TRANSLATION_960_ENUS_00_2
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 1843
+        width: 152
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4a9f132681d4e948ac9553f8fff3a69
+      internalID: -1941574399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LOADINGIMAGES_TRANSLATION_960_ENUS_00_3
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 1822
+        width: 267
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69b3f667230e18541bc8d7851fb5a4fa
+      internalID: 211825368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LOADINGIMAGES_TRANSLATION_960_ENUS_00_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1829
+        width: 311
+        height: 103
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38f49fa79460ce940aa10bf874525673
+      internalID: -262217991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -177,6 +240,9 @@ TextureImporter:
     nameFileIdTable:
       LOADINGIMAGES_TRANSLATION_960_ENUS_00_0: -240517056
       LOADINGIMAGES_TRANSLATION_960_ENUS_00_1: 902273956
+      LOADINGIMAGES_TRANSLATION_960_ENUS_00_2: -1941574399
+      LOADINGIMAGES_TRANSLATION_960_ENUS_00_3: 211825368
+      LOADINGIMAGES_TRANSLATION_960_ENUS_00_4: -262217991
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

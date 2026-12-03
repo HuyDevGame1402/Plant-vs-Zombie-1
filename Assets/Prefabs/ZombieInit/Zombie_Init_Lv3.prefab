@@ -1,0 +1,691 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &483111491660793337
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 457950431498628737}
+  - component: {fileID: 2196899496754650184}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &457950431498628737
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483111491660793337}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 10.69, y: 2.24, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2196899496754650184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483111491660793337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 0
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &1043561617212595435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9121740960130962772}
+  - component: {fileID: 2944331892571146421}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9121740960130962772
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043561617212595435}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 13.46, y: 0.51, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2944331892571146421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043561617212595435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 0
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &2470695246214631853
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 340727236939097987}
+  - component: {fileID: 885343882602931279}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (7)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &340727236939097987
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470695246214631853}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 12.21, y: -3.43, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &885343882602931279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2470695246214631853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 0
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &3100189540887276388
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3740040293156057727}
+  - component: {fileID: 2595456342711192229}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3740040293156057727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100189540887276388}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 10.57, y: -1.39, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2595456342711192229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100189540887276388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 2
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &3884511389175264453
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 588936687447140975}
+  - component: {fileID: 8328915004639425722}
+  m_Layer: 0
+  m_Name: ConeheadZombieAnimation (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &588936687447140975
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3884511389175264453}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 11.93, y: -1.02, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8328915004639425722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3884511389175264453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd44b8ead205715429ff54f0b293672b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 6ef61932c78169f448104eb6eccf6e46, type: 2}
+  currentLane: 2
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.3
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+  coneTrack: anim_cone
+  coneImageDamaged1: IMAGE_REANIM_ZOMBIE_CONE2
+  coneImageDamaged2: IMAGE_REANIM_ZOMBIE_CONE3
+  rareDeathClip: superlongdeath
+  enableTestKeys: 1
+--- !u!1 &5795440789798531017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6596040220800335508}
+  - component: {fileID: 1223292139796814345}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (5)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6596040220800335508
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5795440789798531017}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 13.05, y: -4.19, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1223292139796814345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5795440789798531017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 1
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &6519588182048783387
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1056480444456533083}
+  - component: {fileID: 7556116269045343314}
+  m_Layer: 0
+  m_Name: ConeheadZombieAnimation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1056480444456533083
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6519588182048783387}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 11.51, y: 1.67, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7556116269045343314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6519588182048783387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd44b8ead205715429ff54f0b293672b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 6ef61932c78169f448104eb6eccf6e46, type: 2}
+  currentLane: 2
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.3
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+  coneTrack: anim_cone
+  coneImageDamaged1: IMAGE_REANIM_ZOMBIE_CONE2
+  coneImageDamaged2: IMAGE_REANIM_ZOMBIE_CONE3
+  rareDeathClip: superlongdeath
+  enableTestKeys: 1
+--- !u!1 &6646222675946225602
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4745836912017067558}
+  - component: {fileID: 6572358137728992748}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (6)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4745836912017067558
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6646222675946225602}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 14.3, y: -0.24, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6572358137728992748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6646222675946225602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 2
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &7253342322076033949
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3981837647664425283}
+  - component: {fileID: 4807076536366683044}
+  m_Layer: 2
+  m_Name: NormalZombie_Animation (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3981837647664425283
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7253342322076033949}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 14.13, y: -3.37, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6817250371667629750}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4807076536366683044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7253342322076033949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d84b82b8607d5489500bddb9ab6882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 316841b885ebbf0488d1f445df43ad73, type: 2}
+  currentLane: 1
+  animationSpeed: 1
+  blendDuration: 0.12
+  randomWalkVariant: 1
+  idleClip: idle
+  idleClip2: idle2
+  walkClip: walk
+  walkClip2: walk2
+  eatClip: eat
+  deathClip: death
+  deathHeadlessClip: death2
+  headlessFallDelay: 2
+  headlessDoomEnabled: 1
+  headlessDoomTime: 2
+  moveWhileWalking: 0
+  walkSpeed: 0.375
+  fadeAfterDeath: 1
+  lingerTime: 1.5
+  fadeDuration: 1
+  destroyAfterFade: 1
+  debrisGravity: 9
+  maxHealth: 270
+  armLostHealth: 135
+--- !u!1 &8746441271858742082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6817250371667629750}
+  - component: {fileID: 683921163389565458}
+  - component: {fileID: 3261901107434862974}
+  m_Layer: 0
+  m_Name: Zombie_Init_Lv3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6817250371667629750
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8746441271858742082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 457950431498628737}
+  - {fileID: 9121740960130962772}
+  - {fileID: 3981837647664425283}
+  - {fileID: 3740040293156057727}
+  - {fileID: 6596040220800335508}
+  - {fileID: 4745836912017067558}
+  - {fileID: 340727236939097987}
+  - {fileID: 1056480444456533083}
+  - {fileID: 588936687447140975}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &683921163389565458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8746441271858742082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1165fb9666da41e4ba8c61689ff3d581, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &3261901107434862974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8746441271858742082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd5468348501b044495026ab2a7b6237, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  instanceId: 77966fca-1611-4806-b606-6a92192200f1

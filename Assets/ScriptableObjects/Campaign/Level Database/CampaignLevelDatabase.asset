@@ -55,7 +55,7 @@ MonoBehaviour:
     guaranteedIntroZombieTypeIds:
     - TRAFFIC_CONE
     yetiMayBeIncludedConditionally: 
-    zombieIdleShowBeforeGame: {fileID: 0}
+    zombieIdleShowBeforeGame: {fileID: 8746441271858742082, guid: bca320d3a2c96bb4bbfe886533b19b90, type: 3}
   - world: 1
     level: 4
     baseWaves: 10

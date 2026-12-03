@@ -39,7 +39,7 @@ public class CampaignWaveSpawner : MonoBehaviour
     [Tooltip("Bật nếu level này không phát camera intro: spawner tự chạy ngay khi vào scene.")]
     [SerializeField] private bool startWithoutCameraIntro = false;
     [Tooltip("Chỉ để test: bỏ qua countdown của wave đầu.")]
-    [SerializeField] private bool debugSkipInitialCountdown = false;
+    public bool debugSkipInitialCountdown = false;
 
     // ---- Events cho UI / âm thanh
     public event Action<int, int, bool> OnWaveSpawned;   // (waveNumber, totalWaves, isFlag)
