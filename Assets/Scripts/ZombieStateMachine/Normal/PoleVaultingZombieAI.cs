@@ -20,7 +20,12 @@ public class PoleVaultingZombieAI : NormalZombieAI
 
         // moveSpeed (0.3) là tốc độ đi bộ sau khi nhảy.
         return new ZombieRunState(
-            pole, stateMachine, attackTrigger,
-            runSpeed, moveSpeed, hitColliders);
+            pole,
+            stateMachine,
+            attackTrigger,
+            runSpeed,
+            moveSpeed,
+            hitColliders
+        );
     }
 }

@@ -45,6 +45,6 @@ MonoBehaviour:
   coinKind: 
   productionInitialState: 
   extraNotes: 
-  imageSelectGUI: {fileID: 0}
+  imageSelectGUI: {fileID: 1499969125, guid: cbd8e0c4be7258d4aaca7304c4d9402d, type: 3}
   plantPrefab: {fileID: 0}
   offsetCreatePlant: {x: 0, y: 0}

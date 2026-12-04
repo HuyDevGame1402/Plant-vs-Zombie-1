@@ -17,3 +17,4 @@ MonoBehaviour:
   fixedPlants:
   - {fileID: 11400000, guid: 6a5a612e2470ac744a90bd1114cd86fd, type: 2}
   - {fileID: 11400000, guid: 6b78972862443bc4281b84f6ee781aa3, type: 2}
+  - {fileID: 11400000, guid: dd5d28b5bc2c78f49b4bdb09f2e17778, type: 2}

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿
+using UnityEngine;
 using PlantReanimation.Controllers.Peashooter;
 
 public class Peashooter : Plant, IIdle, IAttack
@@ -6,25 +7,22 @@ public class Peashooter : Plant, IIdle, IAttack
     [Header("References")]
     [SerializeField] private PeashooterController peashooterControllerAnimation;
 
-    [Header("Projectile (dùng chung cho họ cây đậu)")]
-    [Tooltip("Prefab đạn. Peashooter/Repeater/Gatling = đạn thường, Snow Pea = đạn băng...")]
+    [Header("Projectile")]
     [SerializeField] private GameObject bulletPrefab;
-
-    [Tooltip("Điểm sinh đạn (Transform con đặt trước miệng cây). Để trống = dùng vị trí của cây.")]
     [SerializeField] private Transform muzzle;
-
-    [Tooltip("Object cha chứa đạn khi spawn. Để trống = để ở root scene.")]
     [SerializeField] private Transform projectileParent;
 
-    [Tooltip("Số đạn mỗi lượt tấn công. Peashooter = 1, Repeater = 2, Gatling = 4.")]
+    [Tooltip("Peashooter = 1, Repeater = 2, Gatling = 4.")]
     [SerializeField, Min(1)] private int shotsPerBurst = 1;
 
+    [Header("Target Detection")]
+    [Tooltip("Zombie phải nằm phía trước cây theo trục X.")]
+    [SerializeField] private bool shootTowardsPositiveX = true;
+
     [Header("Attack Timing")]
-    [Tooltip("Số giây tương ứng với một game tick.")]
     [SerializeField, Min(0f)]
     private float secondsPerGameTick = 0.01f;
 
-    [Tooltip("Thời gian thử lại nếu Shoot() thất bại.")]
     [SerializeField, Min(0.01f)]
     private float retryDelay = 0.2f;
 
@@ -32,24 +30,33 @@ public class Peashooter : Plant, IIdle, IAttack
     [SerializeField] private float initialAttackDelay;
     [SerializeField] private float attackDelayRemaining;
 
+    [Header("Runtime Target State (Read Only)")]
+    [SerializeField] private bool hasZombie;
+    [SerializeField] private bool hasTargetInFront;
+
     private IdleState idleState;
     private AttackState attackState;
 
     private bool statesInitialized;
     private bool isSubscribed;
     private bool isAttacking;
-    private bool hasZombie;
+
+
+    // =========================================================
+    // UNITY LIFECYCLE
+    // =========================================================
 
     protected override void Start()
     {
-        // Tính Attack Delay duy nhất một lần khi bắt đầu.
         CalculateInitialAttackDelay();
 
         base.Start();
 
-        // Đồng bộ số đạn mỗi lượt xuống controller animation.
         if (peashooterControllerAnimation != null)
-            peashooterControllerAnimation.shotsPerBurst = Mathf.Max(1, shotsPerBurst);
+        {
+            peashooterControllerAnimation.shotsPerBurst =
+                Mathf.Max(1, shotsPerBurst);
+        }
 
         SubscribeToLane();
     }
@@ -70,9 +77,11 @@ public class Peashooter : Plant, IIdle, IAttack
         UnsubscribeFromAnimationEvents();
 
         hasZombie = false;
+        hasTargetInFront = false;
         isAttacking = false;
         attackDelayRemaining = 0f;
     }
+
 
     // =========================================================
     // INITIALIZE
@@ -88,8 +97,9 @@ public class Peashooter : Plant, IIdle, IAttack
         stateMachine.ChangeState(idleState);
     }
 
+
     // =========================================================
-    // CALCULATE ATTACK DELAY ONLY ONCE
+    // INITIAL ATTACK DELAY
     // =========================================================
 
     private void CalculateInitialAttackDelay()
@@ -122,24 +132,23 @@ public class Peashooter : Plant, IIdle, IAttack
 
         int maxTicks = nominalTicks + variationTicks;
 
-        // Random đúng một lần duy nhất.
+        // Random đúng một lần khi bắt đầu.
         int randomTicks = Random.Range(
             minTicks,
             maxTicks + 1
         );
 
-        initialAttackDelay = randomTicks * secondsPerGameTick;
+        initialAttackDelay =
+            randomTicks * secondsPerGameTick;
 
         Debug.Log(
             $"[Peashooter] INITIAL ATTACK DELAY | " +
-            $"Nominal: {nominalTicks} ticks | " +
-            $"Jitter: {variationTicks} ticks | " +
             $"Random: {randomTicks} ticks | " +
-            $"Seconds Per Tick: {secondsPerGameTick} | " +
-            $"Final Delay: {initialAttackDelay:F3}s",
+            $"Delay: {initialAttackDelay:F3}s",
             this
         );
     }
+
 
     // =========================================================
     // LANE SUBSCRIPTION
@@ -156,6 +165,7 @@ public class Peashooter : Plant, IIdle, IAttack
                 "[Peashooter] CampaignZombieBoardRegistry chưa được khởi tạo!",
                 this
             );
+
             return;
         }
 
@@ -185,8 +195,106 @@ public class Peashooter : Plant, IIdle, IAttack
         isSubscribed = false;
     }
 
+
     // =========================================================
-    // ANIMATION EVENTS (OnFire + OnAttackCompleted)
+    // TARGET DETECTION
+    // =========================================================
+
+    /// <summary>
+    /// Kiểm tra xem có ít nhất một zombie nằm phía trước
+    /// Peashooter trong cùng lane hay không.
+    /// </summary>
+    private bool HasZombieInFront()
+    {
+        CampaignZombieBoardRegistry registry =
+            CampaignZombieBoardRegistry.Instance;
+
+        if (registry == null)
+            return false;
+
+        var zombies = registry.GetZombiesInLane(laneIndex);
+
+        float plantX = transform.position.x;
+
+        foreach (GameObject zombieObject in zombies)
+        {
+            if (zombieObject == null)
+                continue;
+
+            if (!zombieObject.activeInHierarchy)
+                continue;
+
+            CampaignZombie zombie =
+                zombieObject.GetComponentInParent<CampaignZombie>();
+
+            if (zombie == null)
+                continue;
+
+            // Đảm bảo zombie thực sự thuộc lane của cây.
+            if (zombie.LaneIndex != laneIndex)
+                continue;
+
+            float zombieX = zombie.transform.position.x;
+
+            bool isInFront = shootTowardsPositiveX
+                ? zombieX > plantX
+                : zombieX < plantX;
+
+            if (isInFront)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /// <summary>
+    /// Cập nhật trạng thái mục tiêu.
+    /// Chỉ bắt đầu Attack Delay khi chuyển từ
+    /// không có mục tiêu sang có mục tiêu.
+    /// </summary>
+    private void RefreshTargetState()
+    {
+        bool currentTargetState = HasZombieInFront();
+
+        if (currentTargetState == hasTargetInFront)
+            return;
+
+        hasTargetInFront = currentTargetState;
+
+        if (hasTargetInFront)
+        {
+            if (!isAttacking)
+            {
+                attackDelayRemaining = initialAttackDelay;
+            }
+
+            Debug.Log(
+                "[Peashooter] TARGET ACQUIRED | " +
+                "Có zombie phía trước!",
+                this
+            );
+        }
+        else
+        {
+            if (!isAttacking)
+            {
+                attackDelayRemaining = 0f;
+            }
+
+            Debug.Log(
+                "[Peashooter] TARGET LOST | " +
+                "Không còn zombie phía trước!",
+                this
+            );
+        }
+    }
+
+
+    // =========================================================
+    // ANIMATION EVENTS
     // =========================================================
 
     private void SubscribeToAnimationEvents()
@@ -197,12 +305,15 @@ public class Peashooter : Plant, IIdle, IAttack
                 "[Peashooter] Chưa gán PeashooterController!",
                 this
             );
+
             return;
         }
 
-        // Gỡ trước rồi gắn lại để không bị đăng ký trùng.
-        peashooterControllerAnimation.OnAttackCompleted -= HandleAttackCompleted;
-        peashooterControllerAnimation.OnAttackCompleted += HandleAttackCompleted;
+        peashooterControllerAnimation.OnAttackCompleted -=
+            HandleAttackCompleted;
+
+        peashooterControllerAnimation.OnAttackCompleted +=
+            HandleAttackCompleted;
 
         peashooterControllerAnimation.OnFire -= HandleFire;
         peashooterControllerAnimation.OnFire += HandleFire;
@@ -213,18 +324,31 @@ public class Peashooter : Plant, IIdle, IAttack
         if (peashooterControllerAnimation == null)
             return;
 
-        peashooterControllerAnimation.OnAttackCompleted -= HandleAttackCompleted;
+        peashooterControllerAnimation.OnAttackCompleted -=
+            HandleAttackCompleted;
+
         peashooterControllerAnimation.OnFire -= HandleFire;
     }
+
 
     // =========================================================
     // SPAWN PROJECTILE
     // =========================================================
 
-    // Được gọi mỗi lần controller bắn một viên (đúng frame fireFrame của clip).
-
     private void HandleFire()
     {
+        // Kiểm tra lại mục tiêu ngay tại frame bắn.
+        if (!HasZombieInFront())
+        {
+            Debug.Log(
+                "[Peashooter] FIRE CANCELLED | " +
+                "Không còn zombie phía trước.",
+                this
+            );
+
+            return;
+        }
+
         if (bulletPrefab == null)
         {
             Debug.LogWarning(
@@ -249,7 +373,6 @@ public class Peashooter : Plant, IIdle, IAttack
             ? muzzle
             : transform;
 
-        // Lấy đạn từ Pool.
         GameObject bullet =
             ProjectilePoolManager.Instance.GetProjectile(
                 bulletPrefab,
@@ -261,8 +384,8 @@ public class Peashooter : Plant, IIdle, IAttack
         if (bullet == null)
             return;
 
-        // đưa damage vào đạn
-        bullet.GetComponent<BulletData>()?.SetUpDataBullet(plantData.damagePerHit);
+        bullet.GetComponent<BulletData>()?
+            .SetUpDataBullet(plantData.damagePerHit);
 
         BulletMovement movement =
             bullet.GetComponent<BulletMovement>();
@@ -279,12 +402,12 @@ public class Peashooter : Plant, IIdle, IAttack
             return;
         }
 
-        // Bắt đầu bay.
         movement.StartFlying();
 
         Debug.Log(
-            $"[Peashooter] Get bullet from Pool | " +
-            $"Shot: {peashooterControllerAnimation.CurrentShotIndex + 1}/{shotsPerBurst}",
+            $"[Peashooter] FIRE SUCCESS | " +
+            $"Shot: {peashooterControllerAnimation.CurrentShotIndex + 1}/" +
+            $"{shotsPerBurst}",
             this
         );
     }
@@ -298,30 +421,31 @@ public class Peashooter : Plant, IIdle, IAttack
     {
         hasZombie = true;
 
-        // Sử dụng delay đã tính từ đầu game.
-        // Không random lại.
-        if (!isAttacking)
-        {
-            attackDelayRemaining = initialAttackDelay;
-        }
-
         Debug.Log(
-            $"[Peashooter] Zombie appeared | " +
-            $"Initial Delay: {initialAttackDelay:F3}s",
+            $"[Peashooter] Lane {laneIndex} has zombie.",
             this
         );
+
+        // Không kết luận có mục tiêu chỉ từ Lane Event.
+        // HasZombieInFront() sẽ tự kiểm tra vị trí thực tế.
     }
 
     private void OnLaneStopped()
     {
         hasZombie = false;
-        attackDelayRemaining = 0f;
+        hasTargetInFront = false;
+
+        if (!isAttacking)
+        {
+            attackDelayRemaining = 0f;
+        }
 
         Debug.Log(
-            "[Peashooter] Lane không còn zombie.",
+            $"[Peashooter] Lane {laneIndex} không còn zombie.",
             this
         );
     }
+
 
     // =========================================================
     // IDLE STATE
@@ -333,6 +457,7 @@ public class Peashooter : Plant, IIdle, IAttack
             return;
 
         peashooterControllerAnimation.gameObject.SetActive(true);
+
         peashooterControllerAnimation.PlayAnimationIdle();
 
         Debug.Log("[Peashooter] Enter Idle", this);
@@ -340,7 +465,13 @@ public class Peashooter : Plant, IIdle, IAttack
 
     public void OnIdleUpdate()
     {
-        if (!hasZombie || isAttacking)
+        if (isAttacking)
+            return;
+
+        // Luôn kiểm tra xem có zombie phía trước hay không.
+        RefreshTargetState();
+
+        if (!hasTargetInFront)
             return;
 
         attackDelayRemaining -= Time.deltaTime;
@@ -358,6 +489,7 @@ public class Peashooter : Plant, IIdle, IAttack
         Debug.Log("[Peashooter] Exit Idle", this);
     }
 
+
     // =========================================================
     // ATTACK STATE
     // =========================================================
@@ -365,6 +497,16 @@ public class Peashooter : Plant, IIdle, IAttack
     public void OnAttackEnter()
     {
         Debug.Log("[Peashooter] Enter Attack", this);
+
+        // Kiểm tra mục tiêu lần nữa trước khi chạy animation.
+        if (!HasZombieInFront())
+        {
+            hasTargetInFront = false;
+            isAttacking = false;
+            attackDelayRemaining = 0f;
+
+            return;
+        }
 
         if (peashooterControllerAnimation == null)
         {
@@ -401,6 +543,7 @@ public class Peashooter : Plant, IIdle, IAttack
         Debug.Log("[Peashooter] Exit Attack", this);
     }
 
+
     // =========================================================
     // ATTACK COMPLETED EVENT
     // =========================================================
@@ -417,10 +560,13 @@ public class Peashooter : Plant, IIdle, IAttack
 
         isAttacking = false;
 
-        if (hasZombie)
+        // Kiểm tra lại sau khi animation kết thúc.
+        hasTargetInFront = HasZombieInFront();
+
+        if (hasTargetInFront)
         {
-            // Sử dụng lại delay ban đầu.
-            // Tuyệt đối không random lại.
+            // Giữ nguyên Attack Delay ban đầu.
+            // Không random lại.
             attackDelayRemaining = initialAttackDelay;
 
             Debug.Log(
@@ -432,6 +578,11 @@ public class Peashooter : Plant, IIdle, IAttack
         else
         {
             attackDelayRemaining = 0f;
+
+            Debug.Log(
+                "[Peashooter] Không có mục tiêu tiếp theo.",
+                this
+            );
         }
 
         stateMachine.ChangeState(idleState);

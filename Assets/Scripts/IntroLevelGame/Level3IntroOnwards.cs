@@ -51,8 +51,8 @@ public class Level3IntroOnwards : MonoBehaviour, ILevelIntro
         // Những logic tiếp theo chỉ chạy sau khi PLANT đã biến mất
         plantSelect.SetActive(true);
         settingGUI.SetActive(true);
-        //spawnWaveZombie.gameObject.SetActive(true);
-        //spawnWaveZombie.GetComponent<CampaignWaveSpawner>().StartSpawning();
-        //loaderbarZombieGUI.SetActive(true);
+        spawnWaveZombie.gameObject.SetActive(true);
+        spawnWaveZombie.GetComponent<CampaignWaveSpawner>().StartSpawning();
+        loaderbarZombieGUI.SetActive(true);
     }
 }
