@@ -23,6 +23,8 @@ namespace PvZ.Data
         [SerializeField] private UnityEvent onHeadDropped = new UnityEvent();
         [SerializeField] private UnityEvent onDeath = new UnityEvent();
 
+        [SerializeField] private UnityEvent onDeathIsBomb = new UnityEvent();
+
         [Header("Debug")]
         [SerializeField] private bool debugDamageKey = false;
 
@@ -138,10 +140,13 @@ namespace PvZ.Data
             int bodyDamage = Mathf.Min(currentBodyHealth, remainingDamage);
             int bodyBefore = currentBodyHealth;
             currentBodyHealth -= bodyDamage;
-            CheckBodyTransitions(bodyBefore, currentBodyHealth);
+            CheckBodyTransitions(bodyBefore, currentBodyHealth, isBomb);
 
-            //if (currentBodyHealth <= 0 && !dead)
-            //    FinishDeath();
+            if (currentBodyHealth <= 0 && !dead && isBomb)
+            {
+                FinishDeath();
+                onDeathIsBomb?.Invoke();
+            }
 
             return bodyDamage;
         }
@@ -219,9 +224,9 @@ namespace PvZ.Data
             }
         }
 
-        private void CheckBodyTransitions(int before, int after)
+        private void CheckBodyTransitions(int before, int after, bool isBomb)
         {
-            if (stats.bodyHealth <= 0 || after >= before) return;
+            if (stats.bodyHealth <= 0 || after >= before || isBomb) return;
             float beforeRatio = (float)before / stats.bodyHealth;
             float afterRatio = (float)after / stats.bodyHealth;
 

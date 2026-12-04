@@ -1422,6 +1422,15 @@ public class ReanimPartRenderer
 
         initialized = false;
     }
+    /// <summary>Ẩn hoặc hiện cả hai lớp Shadow.</summary>
+    public void SetShadowVisible(bool visible)
+    {
+        if (shadowPart != null && shadowPart.meshRenderer != null)
+            shadowPart.meshRenderer.enabled = visible;
+
+        if (shadowPart2 != null && shadowPart2.meshRenderer != null)
+            shadowPart2.meshRenderer.enabled = visible;
+    }
 
     private static void DestroyPart(Part part)
     {

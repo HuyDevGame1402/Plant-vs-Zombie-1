@@ -1341,6 +1341,9 @@ public abstract class BaseZombieReanim : MonoBehaviour
         if (!PrepareBoomDeath())
             return;
 
+        // Ẩn cả hai lớp Shadow khi zombie chết do nổ.
+        partRenderer.SetShadowVisible(false);
+
         StartCharredSequence();
     }
 

@@ -262,9 +262,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  onDeathIsBomb:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2757147596453625553}
+        m_TargetAssemblyTypeName: BaseZombieReanim, Assembly-CSharp
+        m_MethodName: DieBoom
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   debugDamageKey: 1
   currentBodyHealth: 0
   currentArmorHealth: 
+  countAttackAfterEmptyHealth: 2
 --- !u!50 &2550435188722589079
 Rigidbody2D:
   serializedVersion: 4

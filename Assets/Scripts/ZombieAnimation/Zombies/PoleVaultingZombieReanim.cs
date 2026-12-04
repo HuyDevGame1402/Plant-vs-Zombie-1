@@ -17,6 +17,7 @@ using UnityEngine;
 ///   NGAY LÚC RỤNG ĐẦU (xử lý trong OnHeadDetachedHook).
 /// - Ngoại lệ: luồng chết mất đầu (DieHeadless) giữ logic cũ,
 ///   gậy rơi thành mảnh bay trong HandleHeldItemsOnDeath.
+/// - Chết cháy đen (DieBoom): gậy chỉ bị ẩn, KHÔNG tạo gậy rơi.
 ///
 /// Yêu cầu: BaseZombieReanim phải có SetHeldItemsHidden(bool),
 /// SetDroppedArmsHidden(bool) và WalkWithoutBlend().
@@ -91,6 +92,9 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     // Bật khi rụng đầu nằm trong luồng chết -> không ẩn gậy sớm,
     // để HandleHeldItemsOnDeath xử lý (gậy rơi thành mảnh bay).
     private bool keepPoleOnDetach;
+
+    // Bật khi đang chết cháy đen: gậy chỉ bị ẩn, không tạo gậy rơi.
+    private bool boomDeathInProgress;
 
     public bool HasPole => hasPole;
     public bool IsJumping => jumping;
@@ -261,8 +265,35 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         keepPoleOnDetach = prev;
     }
 
+    /// <summary>
+    /// Chết cháy đen: giữ nguyên animation của lớp cha,
+    /// nhưng gậy chỉ bị ẩn đi, KHÔNG tạo gậy rơi.
+    /// </summary>
+    public override void DieBoom()
+    {
+        boomDeathInProgress = true;
+
+        try
+        {
+            base.DieBoom();
+        }
+        finally
+        {
+            boomDeathInProgress = false;
+        }
+    }
+
     protected override void HandleHeldItemsOnDeath(bool headless)
     {
+        // Chết cháy đen: chỉ ẩn gậy, KHÔNG tạo gậy rơi.
+        if (boomDeathInProgress)
+        {
+            SetHeldItemsHidden(true);
+            hasPole = false;
+            jumping = false;
+            return;
+        }
+
         // Xử lý gậy khi zombie chết theo trạng thái hasPole hiện tại.
         if (hasPole && !jumping)
         {

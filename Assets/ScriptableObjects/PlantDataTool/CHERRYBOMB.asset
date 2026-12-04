@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CHERRYBOMB
   m_EditorClassIdentifier: 
   id: CHERRYBOMB
-  displayName: 
-  description: 
+  displayName: Cherry Bomb
+  description: Explodes in an area, dealing massive damage to zombies.
   seedEnum: SEED_CHERRYBOMB
   nameId: CHERRY_BOMB
   reanimationType: REANIM_CHERRYBOMB
@@ -24,14 +24,14 @@ MonoBehaviour:
   seedPacketRefreshTicks: 5000
   launchRateTicks: 0
   launchRateMeaning: 0 = no generic launch timer
-  initialHp: 300
-  maxHpAtPlanting: 300
+  initialHp: 0
+  maxHpAtPlanting: 0
   hasConditionalHealthMultiplier: 0
   conditionalHealthMode: 
   conditionalHealthMultiplier: 1
-  projectileType: 
-  hasDamagePerHit: 0
-  damagePerHit: 0
+  projectileType: Explosion
+  hasDamagePerHit: 1
+  damagePerHit: 1800
   hasProjectilesPerSequence: 0
   projectilesPerSequence: 0
   hasAttackInterval: 0

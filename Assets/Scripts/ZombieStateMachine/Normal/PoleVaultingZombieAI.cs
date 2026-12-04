@@ -8,6 +8,16 @@ public class PoleVaultingZombieAI : NormalZombieAI
     [Tooltip("Collider nhận damage của zombie, sẽ tắt khi nhảy. KHÔNG kéo attack trigger vào đây.")]
     [SerializeField] private Collider2D[] hitColliders;
 
+    /// <summary>
+    /// True nếu zombie đang trong animation nhảy sào, false nếu không nhảy.
+    /// </summary>
+    public bool IsJumping()
+    {
+        PoleVaultingZombieReanim pole = zombie as PoleVaultingZombieReanim;
+
+        return pole != null && pole.IsJumping;
+    }
+
     protected override ZombieState CreateInitialState()
     {
         PoleVaultingZombieReanim pole = zombie as PoleVaultingZombieReanim;
@@ -27,5 +37,18 @@ public class PoleVaultingZombieAI : NormalZombieAI
             moveSpeed,
             hitColliders
         );
+    }
+
+    public void LogicDie()
+    {
+        if (IsJumping())
+        {
+            gameObject.SetActive(false);
+        }
+        else
+        {
+            PoleVaultingZombieReanim pole = zombie as PoleVaultingZombieReanim;
+            pole.DieBoom();
+        }
     }
 }

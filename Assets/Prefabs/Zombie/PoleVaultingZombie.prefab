@@ -167,9 +167,25 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  onDeathIsBomb:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2486504474596851478}
+        m_TargetAssemblyTypeName: PoleVaultingZombieAI, Assembly-CSharp
+        m_MethodName: LogicDie
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   debugDamageKey: 1
   currentBodyHealth: 0
   currentArmorHealth: 
+  countAttackAfterEmptyHealth: 2
 --- !u!50 &2593405869451258395
 Rigidbody2D:
   serializedVersion: 4
@@ -379,11 +395,12 @@ MonoBehaviour:
   poleTrack: Zombie_polevaulter_pole
   runClip: run
   jumpClip: jump
+  walkAfterPoleClip: walk
   holdingArmTracks:
   - Zombie_polevaulter_outerarm_lower
   - Zombie_outerarm_hand
   - Zombie_polevaulter_innerhand
   - Zombie_polevaulter_innerarm_lower
   - Zombie_polevaulter_innerarm_upper
-  jumpLandingShift: 79.7
+  jumpLandingShift: 159.4
   enableTestKeys: 1

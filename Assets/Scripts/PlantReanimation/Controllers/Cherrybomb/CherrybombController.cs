@@ -32,6 +32,9 @@ namespace PlantReanimation.Controllers.Chomper
         private float fuseTimer;
         private bool isExploding;
 
+        [Range(0.1f, 2f)]
+        public float explosionSpeed = 0.5f;
+
         /// <summary>
         /// Phát khi animation nổ chạy xong.
         /// Game có thể đăng ký để gây sát thương hoặc xóa cây.
@@ -266,6 +269,9 @@ namespace PlantReanimation.Controllers.Chomper
             }
 
             isExploding = true;
+
+            SetSpeed(explosionSpeed);
+
             return PlayOnce(ExplodeClipName);
         }
 

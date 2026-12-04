@@ -100,6 +100,21 @@ public class TriggerAttackZombie : MonoBehaviour
                 // HashSet loại bỏ trùng nếu một cây có nhiều collider.
                 plantsInRange.Add(plant);
             }
+
+            if (plant != null)
+            {
+                Debug.Log(
+                    $"[Target Check] Plant={plant.name}, " +
+                    $"Active={plant.gameObject.activeInHierarchy}, " +
+                    $"HasHealth={plant.GetComponent<PlantHealth>() != null}, " +
+                    $"Alive={plant.GetComponent<PlantHealth>()?.IsAlive()}, " +
+                    $"PlantLane={plant.LaneIndex}, " +
+                    $"ZombieLane={transform.parent.GetComponent<CampaignZombie>()?.LaneIndex}, " +
+                    $"EatPriority={plant.EatPriority}"
+                );
+            }
+
+            Debug.Log($"[Target Check] IsValidTarget={IsValidTarget(plant)}");
         }
 
         currentTargetPlant = FindHighestPriorityPlant();
