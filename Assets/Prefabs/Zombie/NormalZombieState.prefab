@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 2644934508619580155}
   - component: {fileID: 5556378043065102872}
   - component: {fileID: 4054568740184346881}
+  - component: {fileID: 7427922125909888799}
   m_Layer: 2
   m_Name: NormalZombieState
   m_TagString: Zombie
@@ -322,6 +323,41 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &7427922125909888799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6163537500453435355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff5dcaf5133e25e459bef6ffae6799bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHits: 1
+  thresholdEvents:
+  - remainingHits: 0
+    onReached:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 3388000851085980513}
+          m_TargetAssemblyTypeName: NormalZombieReanim, Assembly-CSharp
+          m_MethodName: PlayHeadFallAndRandomFall
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  killWhenDepleted: 1
+  remainingHits: 0
 --- !u!1 &7069828388485614958
 GameObject:
   m_ObjectHideFlags: 0
@@ -390,3 +426,5 @@ MonoBehaviour:
   debrisGravity: 9
   maxHealth: 270
   armLostHealth: 135
+  fallClip1: death
+  fallClip2: death2

@@ -21,7 +21,7 @@ MonoBehaviour:
   plantScale: {x: 1.6, y: 1.6}
   showShadow: 1
   shadowOffset: {x: 0, y: -3}
-  shadowScale: 1.2
+  shadowScale: 1.5
   globalScale: 1
   clips: []
   layers: []

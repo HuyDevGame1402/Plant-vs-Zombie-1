@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: WALLNUT
   m_EditorClassIdentifier: 
   id: WALLNUT
-  displayName: 
-  description: 
+  displayName: Wall-nut
+  description: Wall-nuts have hard shells which you can use to protect your other
+    plants.
   seedEnum: SEED_WALLNUT
   nameId: WALL_NUT
   reanimationType: REANIM_WALLNUT
