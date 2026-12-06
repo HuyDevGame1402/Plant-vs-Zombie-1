@@ -1,4 +1,4 @@
-using UnityEngine.UI;
+﻿using UnityEngine.UI;
 using UnityEngine;
 using System;
 using TMPro;
@@ -22,16 +22,23 @@ public class ButtonSelectPlant : MonoBehaviour
 
     [SerializeField] private bool isLockedPlant = false;
 
+    // Map boss: cây miễn phí, không bị khoá, không phụ thuộc sun / cooldown
+    private bool IsFreeMode =>
+        CreatePlantManager.Instance != null && CreatePlantManager.Instance.IsBossMap;
+
     private void Awake()
     {
         GetComponent<Button>().onClick.AddListener(OnClickChoosePlant);
         plantCooldownUI = GetComponent<PlantCooldownUI>();
-        plantCooldownUI.OnCooldownCompleteEvent += ActivePlantClick;
+        if (plantCooldownUI != null)
+        {
+            plantCooldownUI.OnCooldownCompleteEvent += ActivePlantClick;
+        }
     }
 
     private void Start()
     {
-        if(SunMoneyManager.Instance != null)
+        if (SunMoneyManager.Instance != null)
         {
             SunMoneyManager.Instance.OnSunMoneyChanged += UpdatePlantSelectGUI;
         }
@@ -39,25 +46,30 @@ public class ButtonSelectPlant : MonoBehaviour
 
     private void UpdatePlantSelectGUI(int sunMoneyCurrent)
     {
-        if (SunMoneyManager.Instance.CheckEnoughSunMoney(plantData.seedCostSun))
+        if (plantData == null) return;
+
+        // Map boss: luôn cho chọn, không đổi theo lượng sun
+        if (IsFreeMode)
         {
-            plantGrowBG.gameObject.SetActive(false);
+            ApplyFreeState();
+            return;
         }
-        else
-        {
-            plantGrowBG.gameObject.SetActive(true);
-        }
-        hasOnChoosePlant = SunMoneyManager.Instance.CheckEnoughSunMoney(
-            plantData.seedCostSun);
+
+        bool enough = SunMoneyManager.Instance.CheckEnoughSunMoney(plantData.seedCostSun);
+
+        if (plantGrowBG != null)
+            plantGrowBG.gameObject.SetActive(!enough);
+
+        hasOnChoosePlant = enough;
     }
 
     private void OnClickChoosePlant()
     {
-        if (hasOnChoosePlant == false || isLockedPlant == true) return;
+        if (!IsFreeMode && (hasOnChoosePlant == false || isLockedPlant == true)) return;
 
         OnChoosePlantEvent?.Invoke(this, plantData);
 
-        if(CreatePlantManager.Instance != null)
+        if (CreatePlantManager.Instance != null)
         {
             CreatePlantManager.Instance.SetupPlantSelectSpawn(this, plantData);
         }
@@ -67,9 +79,18 @@ public class ButtonSelectPlant : MonoBehaviour
     {
         this.plantData = plantData;
         plantImage.sprite = plantData.imageSelectGUI;
-        costText.text = plantData.seedCostSun.ToString();
-        
-        if(SunMoneyManager.Instance != null)
+        if (costText != null)
+        {
+            costText.text = plantData.seedCostSun.ToString();
+        }
+
+        if (IsFreeMode)
+        {
+            ApplyFreeState();
+            return;
+        }
+
+        if (SunMoneyManager.Instance != null && LevelManager.Instance != null)
         {
             hasOnChoosePlant = SunMoneyManager.Instance.CheckEnoughSunMoney(
                 plantData.seedCostSun);
@@ -78,9 +99,20 @@ public class ButtonSelectPlant : MonoBehaviour
         }
     }
 
+    // Trạng thái map boss: không khoá, không tối màu vì thiếu sun
+    private void ApplyFreeState()
+    {
+        isLockedPlant = false;
+        hasOnChoosePlant = true;
+
+        if (plantGrowBG != null)
+            plantGrowBG.gameObject.SetActive(false);
+    }
+
     public void ActiveSelectGUIPlant(bool isActive)
     {
-        borderSlectPlantGUI.SetActive(isActive);
+        if (borderSlectPlantGUI != null)
+            borderSlectPlantGUI.SetActive(isActive);
     }
 
     public void DisablePlantClick()

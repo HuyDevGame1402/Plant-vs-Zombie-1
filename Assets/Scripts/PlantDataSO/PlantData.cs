@@ -63,4 +63,7 @@ public class PlantData : ScriptableObject
 
     // bo sung offset khi trong cay cho chuan
     public Vector2 offsetCreatePlant;
+
+    // Xác định có phải cây trồng hay không (Wall-nut Bowling, Bowling Explosion = false)
+    public bool isPlant = true;
 }

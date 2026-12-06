@@ -18,6 +18,10 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private int[] introLevels;
     [SerializeField] private IntroManager introManager;
 
+    [Header("Mini Boss Levels and Final Boss Levels")]
+    [SerializeField] private int[] bossLevels;
+    [SerializeField] private BossSetupManager setupBossLevelManager;
+
     private void Awake()
     {
         Instance = this;
@@ -56,6 +60,11 @@ public class LevelManager : MonoBehaviour
             yield return introManager.PlayIntro(currentLevel);
         }
 
+        if (IsInBossLevel())
+        {
+            yield return setupBossLevelManager.PlaySetupBossLevel(currentLevel);
+        }
+
         StartGameplay();
     }
 
@@ -79,6 +88,11 @@ public class LevelManager : MonoBehaviour
     public bool IsIntroLevel()
     {
         return introLevels.Contains(currentLevel);
+    }
+
+    public bool IsInBossLevel()
+    {
+        return bossLevels.Contains(currentLevel);
     }
 
     private void StartGameplay()

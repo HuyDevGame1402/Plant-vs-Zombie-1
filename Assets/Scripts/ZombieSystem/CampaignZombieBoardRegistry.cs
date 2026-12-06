@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -69,7 +68,7 @@ public class CampaignZombieBoardRegistry : MonoBehaviour
         if (!enableDebugLog)
             return;
 
-        Debug.Log($"[ZombieBoardRegistry] {message}", context ?? this);
+        //Debug.Log($"[ZombieBoardRegistry] {message}", context ?? this);
     }
 
     private void LogWarning(string message, UnityEngine.Object context = null)

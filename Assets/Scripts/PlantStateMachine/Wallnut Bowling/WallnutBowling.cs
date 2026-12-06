@@ -1,7 +1,6 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 
-public class WallnutBowling : MonoBehaviour
+public class WallnutBowling : MonoBehaviour, IRowPlacedPlant
 {
     public enum Dir { None = 0, Up = -1, Down = 1 }   // Up = giảm số hàng
 
@@ -29,7 +28,7 @@ public class WallnutBowling : MonoBehaviour
     [Header("Xóa khi ra khỏi màn hình")]
     public float despawnX = 10f;
 
-    // ===== THÊM: Hộp va chạm ngang (chỉ theo X) =====
+    // ===== Hộp va chạm ngang (chỉ theo X) =====
     [Header("Hộp va chạm ngang (chỉ theo X)")]
     public float nutHalfWidth = 0.3f;       // gốc 60px = 0.6 unit, nửa = 0.3
     public float zombieHalfWidth = 0.4f;    // chỉnh theo thân zombie của bạn
@@ -39,6 +38,7 @@ public class WallnutBowling : MonoBehaviour
     float speedX;
     int targetRow;
     bool changingLane;
+    bool started;
 
     [Header("Sát thương (số lần đỡ bị trừ mỗi lần trúng)")]
     public int bowlingDamage = 1;
@@ -52,10 +52,30 @@ public class WallnutBowling : MonoBehaviour
         Debug.Log($"Up: {up} / Down: {1000 - up}");
     }
 
+    /// <summary>
+    /// CreatePlantManager gọi ngay sau khi Instantiate: chỉ truyền hàng, không đặt theo ô.
+    /// Y của nut được căn theo laneY[row] (an toàn cả khi gọi trước hoặc sau Start).
+    /// </summary>
+    public void SetRow(int newRow)
+    {
+        row = Mathf.Clamp(newRow, 0, laneY.Length - 1);
+        targetRow = row;
+        changingLane = false;
+
+        var p = transform.position;
+        p.y = laneY[row];
+        transform.position = p;
+
+        if (started)
+            PlanNextLane();
+    }
+
     void Start()
     {
         speedX = Random.Range(minSpeedX, maxSpeedX) * speedMultiplier;
         if (visual == null) visual = transform;
+
+        row = Mathf.Clamp(row, 0, laneY.Length - 1);
 
         // Đặt nut đúng Y của hàng khởi tạo
         var p = transform.position;
@@ -63,6 +83,7 @@ public class WallnutBowling : MonoBehaviour
         transform.position = p;
 
         targetRow = row;
+        started = true;
         PlanNextLane();   // nếu direction != None thì bắt đầu trượt luôn
     }
 
@@ -107,7 +128,7 @@ public class WallnutBowling : MonoBehaviour
             PlanNextLane();      // không trúng thì đi tiếp theo hướng cũ
     }
 
-    // ===== THÊM: Kiểm tra zombie có bị nut va chạm hay không =====
+    // Kiểm tra zombie có bị nut va chạm hay không.
     // Cùng hàng + chồng lấp ngang theo X (chạm mép cũng tính trúng).
     bool TryHitZombie()
     {
@@ -130,7 +151,6 @@ public class WallnutBowling : MonoBehaviour
         }
         return false;
     }
-    // ============================================================
 
     // Chọn lane kế dựa trên hướng; bật ngược ở hàng 0 và hàng 4.
     void PlanNextLane()

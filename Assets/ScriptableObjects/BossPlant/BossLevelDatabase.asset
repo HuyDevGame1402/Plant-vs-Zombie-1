@@ -1,0 +1,261 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796b35bc1ea2a624c8e83de6742ca6a9, type: 3}
+  m_Name: BossLevelDatabase
+  m_EditorClassIdentifier: 
+  levels:
+  - label: Day 5 (Lv 5)
+    adventure: 0
+    levelInAdventure: 5
+    absoluteLevel: 5
+    initialPlants: []
+    candidates:
+    - plant: {fileID: 11400000, guid: 6c2929b492870f8468253699ed741787, type: 2}
+      baseWeight: 80
+      rule: 0
+      ruleParam: 0
+      sparseMultiplier: 1.3
+      denseMultiplier: 0.7
+      minGap: 0
+      maxDrySpell: 0
+    - plant: {fileID: 11400000, guid: 523bfe691a523684e9059da755fc8e3e, type: 2}
+      baseWeight: 20
+      rule: 0
+      ruleParam: 0
+      sparseMultiplier: 0.3
+      denseMultiplier: 3
+      minGap: 2
+      maxDrySpell: 10
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Day 10 (Lv 10)
+    adventure: 0
+    levelInAdventure: 10
+    absoluteLevel: 10
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Night 5 (Lv 15)
+    adventure: 1
+    levelInAdventure: 5
+    absoluteLevel: 15
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Night 10 (Lv 20)
+    adventure: 1
+    levelInAdventure: 10
+    absoluteLevel: 20
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Pool 5 (Lv 25)
+    adventure: 2
+    levelInAdventure: 5
+    absoluteLevel: 25
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Pool 10 (Lv 30)
+    adventure: 2
+    levelInAdventure: 10
+    absoluteLevel: 30
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Fog 5 (Lv 35)
+    adventure: 3
+    levelInAdventure: 5
+    absoluteLevel: 35
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Fog 10 (Lv 40)
+    adventure: 3
+    levelInAdventure: 10
+    absoluteLevel: 40
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Roof 5 (Lv 45)
+    adventure: 4
+    levelInAdventure: 5
+    absoluteLevel: 45
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
+  - label: Roof 10 (Lv 50)
+    adventure: 4
+    levelInAdventure: 10
+    absoluteLevel: 50
+    initialPlants: []
+    candidates: []
+    settings:
+      bankCapacity: 10
+      initialCountdownTicks: 200
+      intervalMultiplier: 1
+      jitterPercent: 0.15
+      tiers:
+      - bankCountAbove: 8
+        baseTicks: 1000
+      - bankCountAbove: 6
+        baseTicks: 500
+      - bankCountAbove: 4
+        baseTicks: 425
+      - bankCountAbove: -1
+        baseTicks: 400
+      heavyCount: 4
+      mediumCount: 3
+      mediumWeight: 5
