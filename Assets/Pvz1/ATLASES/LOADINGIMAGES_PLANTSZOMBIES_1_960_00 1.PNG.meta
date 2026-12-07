@@ -185,6 +185,27 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: LOADINGIMAGES_PLANTSZOMBIES_1_960_00 1_3
+      rect:
+        serializedVersion: 2
+        x: 1236
+        y: 1823
+        width: 123
+        height: 134
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 023348be7158ccd4c8398ca1c359dbf3
+      internalID: 1213271079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -199,6 +220,7 @@ TextureImporter:
       LOADINGIMAGES_PLANTSZOMBIES_1_960_00 1_0: 466015647
       LOADINGIMAGES_PLANTSZOMBIES_1_960_00 1_1: 715791083
       LOADINGIMAGES_PLANTSZOMBIES_1_960_00 1_2: -1770781474
+      LOADINGIMAGES_PLANTSZOMBIES_1_960_00 1_3: 1213271079
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -5,18 +5,21 @@ public class CreatePlantManager : MonoBehaviour
 {
     public static CreatePlantManager Instance { get; private set; }
 
-    private const int GridSize = 6;
-    private readonly LawnCell[,] cells = new LawnCell[GridSize, GridSize];
+    private const int RowCount = 6;
+    private const int ColumnCount = 9;
+
+    // Ma trận quản lý các LawnCell.
+    private readonly LawnCell[,] cells = new LawnCell[RowCount, ColumnCount];
+
+    // Ma trận lưu GameObject cây tương ứng với từng ô.
+    private readonly GameObject[,] plantMatrix = new GameObject[RowCount, ColumnCount];
 
     [Header("Chế độ map")]
-    [Tooltip("Map boss: trồng cây miễn phí, không trừ sun, không cooldown, card không bị khoá. " +
-             "Tạm thời set tay để test, sau này gán giá trị chuẩn từ level.")]
     [SerializeField] private bool isBossMap = false;
 
     public bool IsBossMap => isBossMap;
 
     [Header("Cây đặt theo hàng (isPlant = false)")]
-    [Tooltip("Row truyền cho cây = cell.row - offset. Dùng khi hàng của LawnCell bắt đầu từ 1 thay vì 0.")]
     [SerializeField] private int rowOffsetForRowPlants = 0;
 
     private PlantData plantDataSelected;
@@ -33,6 +36,7 @@ public class CreatePlantManager : MonoBehaviour
         }
 
         Instance = this;
+        RegisterCells(FindObjectsByType<LawnCell>(FindObjectsSortMode.None));
     }
 
     private void OnDestroy()
@@ -41,20 +45,24 @@ public class CreatePlantManager : MonoBehaviour
             Instance = null;
     }
 
-    private void Start()
-    {
-        RegisterCells(FindObjectsByType<LawnCell>(FindObjectsSortMode.None));
-    }
+    //private void Start()
+    //{
+    //    RegisterCells(FindObjectsByType<LawnCell>(FindObjectsSortMode.None));
+    //}
 
-    /// <summary>Gán chế độ map boss từ code (vd LevelManager).</summary>
     public void SetBossMap(bool value)
     {
         isBossMap = value;
     }
 
+    // =========================================================
+    // ĐĂNG KÝ VÀ QUẢN LÝ MA TRẬN
+    // =========================================================
+
     public void RegisterCells(LawnCell[] lawnCells)
     {
         Array.Clear(cells, 0, cells.Length);
+        Array.Clear(plantMatrix, 0, plantMatrix.Length);
 
         foreach (LawnCell cell in lawnCells)
         {
@@ -64,7 +72,7 @@ public class CreatePlantManager : MonoBehaviour
             if (!IsValidCoordinate(cell.row, cell.column))
             {
                 Debug.LogWarning(
-                    $"Cell '{cell.name}' có tọa độ ({cell.row}, {cell.column}) ngoài ma trận 6x6.",
+                    $"Cell '{cell.name}' có tọa độ ({cell.row}, {cell.column}) ngoài ma trận 6 hàng x 9 cột.",
                     cell);
                 continue;
             }
@@ -78,6 +86,9 @@ public class CreatePlantManager : MonoBehaviour
             }
 
             cells[cell.row, cell.column] = cell;
+
+            // Đồng bộ cây có sẵn trong cell vào ma trận.
+            plantMatrix[cell.row, cell.column] = cell.Plant;
         }
     }
 
@@ -91,18 +102,153 @@ public class CreatePlantManager : MonoBehaviour
 
     public GameObject GetPlant(int row, int column)
     {
-        return GetCell(row, column)?.Plant;
+        if (!IsValidCoordinate(row, column))
+            return null;
+
+        // Đồng bộ với cây hiện tại trong LawnCell.
+        LawnCell cell = cells[row, column];
+
+        if (cell != null)
+            plantMatrix[row, column] = cell.Plant;
+
+        return plantMatrix[row, column];
     }
 
-    /// <summary>
-    /// Được gọi mỗi khi bấm 1 card cây. Bấm lại đúng card đang chọn thì bỏ chọn
-    /// (khớp với logic hiện/ẩn border của UI).
-    /// </summary>
+    public bool HasPlant(int row, int column)
+    {
+        return GetPlant(row, column) != null;
+    }
+
+    // =========================================================
+    // HÀM TRỒNG CÂY TRỰC TIẾP VÀO Ô
+    // Không trừ sun, không cooldown, không cần chọn card.
+    // =========================================================
+
+    public bool PlantOnCell(PlantData plantData, LawnCell cell)
+    {
+
+        Debug.Log("Chạy");
+        if (plantData == null)
+        {
+            Debug.LogWarning("PlantData truyền vào đang null.");
+            return false;
+        }
+
+        if (cell == null)
+        {
+            Debug.LogWarning("LawnCell truyền vào đang null.");
+            return false;
+        }
+
+        if (plantData.plantPrefab == null)
+        {
+            Debug.LogWarning("Plant prefab chưa được gán trong PlantData.");
+            return false;
+        }
+
+        if (!IsValidCoordinate(cell.row, cell.column) ||
+            cells[cell.row, cell.column] != cell)
+        {
+            Debug.LogWarning(
+                $"Cell '{cell.name}' chưa được đăng ký đúng với Manager.",
+                cell);
+            return false;
+        }
+
+        // Không cho trồng nếu ô đã có cây.
+        if (cell.IsOccupied || plantMatrix[cell.row, cell.column] != null)
+        {
+            Debug.Log($"Ô ({cell.row}, {cell.column}) đã có cây.");
+            return false;
+        }
+
+        GameObject plant = Instantiate(
+            plantData.plantPrefab,
+            cell.PlantPosition,
+            Quaternion.identity
+        );
+
+        if (plantData.isPlant)
+        {
+            // Cây chiếm ô.
+            cell.SetPlant(plant);
+
+            PlantCellOccupant occupant =
+                plant.GetComponent<PlantCellOccupant>();
+
+            if (occupant == null)
+                occupant = plant.AddComponent<PlantCellOccupant>();
+
+            occupant.Initialize(cell);
+        }
+        else
+        {
+            // Cây không chiếm ô, chỉ căn theo hàng.
+            PlaceByRow(plant, cell);
+        }
+
+        // Lưu vào ma trận.
+        plantMatrix[cell.row, cell.column] = plant;
+
+        Debug.Log(
+            $"Đã trồng {plant.name} tại ô ({cell.row}, {cell.column}).");
+
+        return true;
+    }
+
+    // =========================================================
+    // XÓA CÂY THEO ROW VÀ COLUMN
+    // =========================================================
+
+    public void RemovePlant(int row, int column)
+    {
+        if (!IsValidCoordinate(row, column))
+        {
+            Debug.LogWarning(
+                $"Tọa độ ({row}, {column}) không hợp lệ.");
+            return;
+        }
+
+        LawnCell cell = cells[row, column];
+
+        if (cell == null)
+            return;
+
+        // Lấy cây từ ma trận, nếu không có thì lấy từ LawnCell.
+        GameObject plant = plantMatrix[row, column];
+
+        if (plant == null)
+            plant = cell.Plant;
+
+        // Không có cây thì không làm gì.
+        if (plant == null)
+        {
+            plantMatrix[row, column] = null;
+            return;
+        }
+
+        // Xóa cây khỏi ma trận trước.
+        plantMatrix[row, column] = null;
+
+        // Giải phóng trạng thái ô.
+        cell.SetPlant(null);
+
+        // Hủy GameObject cây.
+        Destroy(plant);
+
+        Debug.Log($"Đã xóa cây tại ô ({row}, {column}).");
+    }
+
+    // =========================================================
+    // CHỌN CÂY BẰNG CARD
+    // =========================================================
+
     public void SetupPlantSelectSpawn(
         ButtonSelectPlant buttonSelectPlant,
         PlantData plantData)
     {
-        if (this.buttonSelectPlant == buttonSelectPlant && this.plantDataSelected == plantData)
+        if (this.buttonSelectPlant == buttonSelectPlant &&
+            this.plantDataSelected == plantData)
         {
             this.plantDataSelected = null;
             this.buttonSelectPlant = null;
@@ -113,9 +259,6 @@ public class CreatePlantManager : MonoBehaviour
         this.buttonSelectPlant = buttonSelectPlant;
     }
 
-    /// <summary>
-    /// Xoá lựa chọn hiện tại (không đụng tới border). button != null: chỉ xoá khi đang chọn đúng button đó.
-    /// </summary>
     public void ClearPlantSelection(ButtonSelectPlant button = null)
     {
         if (button != null && this.buttonSelectPlant != button)
@@ -125,6 +268,10 @@ public class CreatePlantManager : MonoBehaviour
         buttonSelectPlant = null;
     }
 
+    // =========================================================
+    // TRỒNG CÂY BẰNG CARD - GIỮ LOGIC CŨ
+    // =========================================================
+
     public bool CreatePlant(LawnCell cell)
     {
         if (cell == null || plantDataSelected == null)
@@ -133,12 +280,12 @@ public class CreatePlantManager : MonoBehaviour
         if (!IsValidCoordinate(cell.row, cell.column) ||
             cells[cell.row, cell.column] != cell)
         {
-            Debug.LogWarning($"Cell '{cell.name}' chưa được đăng ký đúng với Manager.", cell);
+            Debug.LogWarning(
+                $"Cell '{cell.name}' chưa được đăng ký đúng với Manager.",
+                cell);
             return false;
         }
 
-        // Chỉ cây trồng thật (isPlant = true) mới bị chặn bởi ô đã có cây.
-        // Cây như Wall-nut Bowling lăn đi nên không cần ô trống.
         bool occupiesCell = plantDataSelected.isPlant;
 
         if (occupiesCell && cell.IsOccupied)
@@ -150,7 +297,6 @@ public class CreatePlantManager : MonoBehaviour
             return false;
         }
 
-        // Lưu lại vì phía dưới sẽ xoá lựa chọn
         PlantData data = plantDataSelected;
         ButtonSelectPlant button = buttonSelectPlant;
 
@@ -161,55 +307,63 @@ public class CreatePlantManager : MonoBehaviour
 
         if (!occupiesCell)
         {
-            // Cây isPlant = false (Wall-nut Bowling, Bowling Explosion): không đặt theo ô,
-            // chỉ truyền HÀNG cho cây, cây tự căn Y theo hàng.
             PlaceByRow(plant, cell);
         }
         else
         {
             cell.SetPlant(plant);
 
-            // Nếu cây bị xóa khi chơi, cập nhật lại trạng thái ô.
-            PlantCellOccupant occupant = plant.GetComponent<PlantCellOccupant>();
+            PlantCellOccupant occupant =
+                plant.GetComponent<PlantCellOccupant>();
+
             if (occupant == null)
                 occupant = plant.AddComponent<PlantCellOccupant>();
 
             occupant.Initialize(cell);
         }
 
+        // Lưu cây vào ma trận.
+        plantMatrix[cell.row, cell.column] = plant;
+
         button?.ActiveSelectGUIPlant(false);
 
         if (!isBossMap)
         {
-            // Map thường: trừ sun + cooldown như cũ
             if (SunMoneyManager.Instance != null)
                 SunMoneyManager.Instance.SpendSunMoney(data.seedCostSun);
 
             if (button != null)
             {
-                button.PlantCooldownUI.StartCooldown(data.seedPacketRefreshTicks);
+                button.PlantCooldownUI.StartCooldown(
+                    data.seedPacketRefreshTicks);
+
                 button.DisablePlantClick();
             }
         }
-        // Map boss: miễn phí, không cooldown. Card sẽ được băng chuyền ẩn đi
-        // và trả về pool qua OnCreatedPlantEvent.
 
         plantDataSelected = null;
         buttonSelectPlant = null;
 
         OnCreatedPlantEvent?.Invoke();
+
         return true;
     }
 
+    // =========================================================
+    // HỖ TRỢ
+    // =========================================================
+
     private void PlaceByRow(GameObject plant, LawnCell cell)
     {
-        IRowPlacedPlant rowPlant = plant.GetComponentInChildren<IRowPlacedPlant>();
+        IRowPlacedPlant rowPlant =
+            plant.GetComponentInChildren<IRowPlacedPlant>();
 
         if (rowPlant == null)
         {
             Debug.LogWarning(
                 $"Cây '{plant.name}' có isPlant = false nhưng chưa implement IRowPlacedPlant, " +
-                "sẽ giữ vị trí theo ô.", plant);
+                "sẽ giữ vị trí theo ô.",
+                plant);
             return;
         }
 
@@ -218,7 +372,7 @@ public class CreatePlantManager : MonoBehaviour
 
     private bool IsValidCoordinate(int row, int column)
     {
-        return row >= 0 && row < GridSize &&
-               column >= 0 && column < GridSize;
+        return row >= 0 && row < RowCount &&
+               column >= 0 && column < ColumnCount;
     }
 }

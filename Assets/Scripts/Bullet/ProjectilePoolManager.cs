@@ -131,11 +131,11 @@ public class ProjectilePoolManager : MonoBehaviour
             pool.available.Enqueue(projectile);
         }
 
-        Debug.Log(
-            $"[ProjectilePoolManager] Initialized {entry.prefab.name} | " +
-            $"Initial: {initialSize} | Max: {pool.maxSize}",
-            this
-        );
+        //Debug.Log(
+        //    $"[ProjectilePoolManager] Initialized {entry.prefab.name} | " +
+        //    $"Initial: {initialSize} | Max: {pool.maxSize}",
+        //    this
+        //);
     }
 
     // ---------------------------------------------------------
