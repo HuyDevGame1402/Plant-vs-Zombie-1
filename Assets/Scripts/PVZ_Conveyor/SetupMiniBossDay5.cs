@@ -10,6 +10,7 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
     [SerializeField] private GameObject[] textArray = new GameObject[7];
     [Tooltip("Index text cuối cùng được hiển thị")]
     [SerializeField] private int countTextStart;
+    [SerializeField] private int countTextEnd;
     [SerializeField] private CrazyDaveReanim crazyDaveReanim;
     [SerializeField] private GameObject backgroundText;
     [SerializeField] private GameObject arrowBackgroundText;
@@ -27,6 +28,20 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
     private const string AnimSmallTalk = "anim_smalltalk";
     private const string AnimMediumTalk = "anim_mediumtalk";
 
+    [SerializeField] private GameObject shovelGUI;
+    [SerializeField] private UIImageBlinkEffect shovelBlinkEffect;
+    [SerializeField] private GameObject arrowShovel;
+
+    [SerializeField] private GameObject bgTextInstructionShovel;
+    [SerializeField] private GameObject textInstructionShovel1, textInstructionShovel2, textInstructionShovel3;
+
+    [SerializeField] private OnClickShovelGUI onClickShovelGUI;
+
+    [SerializeField] private GameObject lineRed;
+
+    [SerializeField] private GameObject lawnParent;
+    [SerializeField] private GameObject settingGUI;
+
     public IEnumerator PlayBossLevel()
     {
         HideAllTexts();
@@ -35,6 +50,9 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
         if (textTapToContinue != null) textTapToContinue.SetActive(false);
         gridShovelManager.SetDigAllowed(false);
         CreatePeashooterPlant();
+        shovelGUI.SetActive(true);
+
+        onClickShovelGUI.SetIsInStructionShovelActive(true);
 
         CanvasGroup daveGroup = crazyDaveReanim.GetComponent<CanvasGroup>();
         if (daveGroup == null) daveGroup = crazyDaveReanim.gameObject.AddComponent<CanvasGroup>();
@@ -95,27 +113,116 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
 
     private IEnumerator AfterRemovePlant1()
     {
+        shovelBlinkEffect.PlayBlink();
+        textInstructionShovel2.SetActive(false);
+        textInstructionShovel3.SetActive(true);
         Debug.Log("Logic sau lần đào thứ 1");
         yield break;
     }
 
     private IEnumerator AfterRemovePlant2()
     {
+        shovelBlinkEffect.PlayBlink();
         Debug.Log("Logic sau lần đào thứ 2");
         yield break;
     }
 
     private IEnumerator AfterRemovePlant3()
     {
+        bgTextInstructionShovel.SetActive(false);
+        textInstructionShovel3.SetActive(false);
         Debug.Log("Logic sau lần đào thứ 3");
         yield break;
     }
 
     private IEnumerator AfterAllPlantsRemoved()
     {
-        Debug.Log("Logic kết thúc, đã đào đủ 3 cây");
-        yield break;
+        CanvasGroup daveGroup = crazyDaveReanim.GetComponent<CanvasGroup>();
+        if (daveGroup == null) daveGroup = crazyDaveReanim.gameObject.AddComponent<CanvasGroup>();
+        daveGroup.alpha = 1f;
+        yield return PlayAndWait(AnimEnter);
+        crazyDaveReanim.PlayAnimation(AnimIdle, true);
+        yield return PlayDialogueAfterRemovePlantTest();
+
     }
+
+    private IEnumerator PlayDialogueAfterRemovePlantTest()
+    {
+        if (backgroundText != null) backgroundText.SetActive(true);
+        if (arrowBackgroundText != null) arrowBackgroundText.SetActive(true);
+
+        int lastIndex = Mathf.Clamp(countTextEnd, 0, textArray.Length - 1);
+
+        for (int i = countTextStart + 1; i <= lastIndex + 1; i++)
+        {
+            if (i <= lastIndex)
+            {
+                if (i > 0 && textArray[i - 1] != null) textArray[i - 1].SetActive(false);
+                if (textArray[i] != null) textArray[i].SetActive(true);
+                if (textTapToContinue != null) textTapToContinue.SetActive(false);
+
+                if(i == 9)
+                {
+                    yield return PlayAndWait("anim_talk_handing", true);
+                    crazyDaveReanim.PlayAnimation("anim_idle_handing", true, null, true);
+                }
+                else if (i == 11)
+                {
+                    yield return PlayAndWait("anim_crazy");
+                    crazyDaveReanim.PlayAnimation(AnimIdle, true);
+                }
+                else
+                {
+                    string talkAnim = CountWords(GetTextContent(textArray[i])) <= smallTalkMaxWords
+                        ? AnimSmallTalk
+                        : AnimMediumTalk;
+
+                    yield return PlayAndWait(talkAnim);
+                    crazyDaveReanim.PlayAnimation(AnimIdle, true);
+                }
+            }
+
+            if(i == 8)
+            {
+                lineRed.SetActive(true);
+            }
+
+            if (i == lastIndex)
+            {
+                if (textTapToContinue != null) textTapToContinue.SetActive(true);
+                yield return WaitForClick();
+                continue;
+            }
+
+            if (i == lastIndex + 1)
+            {
+                break;
+            }
+
+            if (textTapToContinue != null) textTapToContinue.SetActive(true);
+            yield return WaitForClick();
+        }
+        textArray[countTextEnd].SetActive(false);
+        if (backgroundText != null) backgroundText.SetActive(false);
+        if (arrowBackgroundText != null) arrowBackgroundText.SetActive(false);
+        if (textTapToContinue != null) textTapToContinue.SetActive(false);
+        textArray[countTextStart].SetActive(false);
+
+        crazyDaveReanim.PlayAnimation("anim_leave", false, () =>
+        {
+            CanvasGroup daveGroup = crazyDaveReanim.GetComponent<CanvasGroup>();
+            if (daveGroup == null) daveGroup = crazyDaveReanim.gameObject.AddComponent<CanvasGroup>();
+            daveGroup.alpha = 0f;
+
+            settingGUI.SetActive(true);
+            for(int i = 0; i < lawnParent.transform.childCount; i++)
+            {
+                var child = lawnParent.transform.GetChild(i);
+                if (child != null) child.gameObject.SetActive(true);
+            }
+        });
+    }
+
 
     // -----------------------------------------------------------
 
@@ -126,24 +233,53 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
 
         int lastIndex = Mathf.Clamp(countTextStart, 0, textArray.Length - 1);
 
-        for (int i = 0; i <= lastIndex; i++)
+        for (int i = 0; i <= lastIndex + 1; i++)
         {
-            if (i > 0 && textArray[i - 1] != null) textArray[i - 1].SetActive(false);
-            if (textArray[i] != null) textArray[i].SetActive(true);
-            if (textTapToContinue != null) textTapToContinue.SetActive(false);
+            if(i <= lastIndex)
+            {
+                if (i > 0 && textArray[i - 1] != null) textArray[i - 1].SetActive(false);
+                if (textArray[i] != null) textArray[i].SetActive(true);
+                if (textTapToContinue != null) textTapToContinue.SetActive(false);
 
-            string talkAnim = CountWords(GetTextContent(textArray[i])) <= smallTalkMaxWords
-                ? AnimSmallTalk
-                : AnimMediumTalk;
+                string talkAnim = CountWords(GetTextContent(textArray[i])) <= smallTalkMaxWords
+                    ? AnimSmallTalk
+                    : AnimMediumTalk;
 
-            yield return PlayAndWait(talkAnim);
-            crazyDaveReanim.PlayAnimation(AnimIdle, true);
+                yield return PlayAndWait(talkAnim);
+                crazyDaveReanim.PlayAnimation(AnimIdle, true);
+            }
 
-            if (i == lastIndex) break;
+            if (i == lastIndex)
+            {
+                if (textTapToContinue != null) textTapToContinue.SetActive(true);
+                yield return WaitForClick();
+                continue;
+            }
+
+            if(i == lastIndex + 1)
+            {
+                break;
+            }
 
             if (textTapToContinue != null) textTapToContinue.SetActive(true);
             yield return WaitForClick();
         }
+
+        if (backgroundText != null) backgroundText.SetActive(false);
+        if (arrowBackgroundText != null) arrowBackgroundText.SetActive(false);
+        if (textTapToContinue != null) textTapToContinue.SetActive(false);
+        textArray[countTextStart].SetActive(false);
+        bgTextInstructionShovel.SetActive(true);
+        textInstructionShovel1.SetActive(true);
+
+        crazyDaveReanim.PlayAnimation("anim_leave", false, () =>
+        {
+            CanvasGroup daveGroup = crazyDaveReanim.GetComponent<CanvasGroup>();
+            if (daveGroup == null) daveGroup = crazyDaveReanim.gameObject.AddComponent<CanvasGroup>();
+            daveGroup.alpha = 0f;
+            shovelBlinkEffect.PlayBlink();
+            arrowShovel.SetActive(true);
+        });
     }
 
     private void CreatePeashooterPlant()
@@ -153,10 +289,10 @@ public class SetupMiniBossDay5 : MonoBehaviour, ILevelBoss
         createPlantManager.PlantOnCell(peashooterPlantData, lawnCell3);
     }
 
-    private IEnumerator PlayAndWait(string animName)
+    private IEnumerator PlayAndWait(string animName, bool holdWallnut = false)
     {
         bool done = false;
-        if (!crazyDaveReanim.PlayAnimation(animName, false, () => done = true))
+        if (!crazyDaveReanim.PlayAnimation(animName, false, () => done = true, holdWallnut))
             yield break;
         while (!done) yield return null;
     }

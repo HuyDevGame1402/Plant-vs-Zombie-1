@@ -1,19 +1,21 @@
-// =====================================================================
-//  CrazyDaveReanim.cs  (v3)  -  1 file duy nhat
+﻿// =====================================================================
+//  CrazyDaveReanim.cs  (v4)  -  1 file duy nhat
 //  Chay Crazy Dave (PvZ reanim) tren UI Canvas, giong cach SunReanimUI:
 //  moi bo phan = 1 Image con + Sprite cat tu atlas (Sprite.Create).
 //  Rotation + skew (kx, ky) duoc xu ly chinh xac bang 2 cap RectTransform.
 //
 //  v3: - Sua dau goc kx, ky (mat / rau / cang tay het lech)
 //      - Them PlayAnimation(name, loop, onCompleted)
+//  v4: - Them atlas bo sung (Wall-nut)
+//      - Them PlayIdleHandingWallnut() va PlayTalkHandingWallnut()
 //
 //  CACH DUNG:
 //   1. Keo script vao 1 GameObject nam TRONG Canvas.
 //   2. Keo 3 file vao 3 o: Atlas Texture (PNG), Atlas Json, Reanim Json.
-//   3. Bam Play.   Phim 1..9, 0, Q, W, E = chay tung animation.
+//   3. Keo them Extra Atlas Texture + Extra Atlas Json (co anh Wall-nut).
+//   4. Bam Play.   Phim 1..9, 0, Q, W, E = chay tung animation.
 //
-//  LUU Y: XOA file CrazyDaveReanim.cs cu, chi giu file nay
-//         (ten file phai la CrazyDaveReanim.cs).
+//  LUU Y: ten file phai la CrazyDaveReanim.cs
 // =====================================================================
 using System;
 using System.Collections.Generic;
@@ -29,6 +31,19 @@ public class CrazyDaveReanim : MonoBehaviour
     public Texture2D atlasTexture;
     public TextAsset atlasJson;
     public TextAsset reanimJson;
+
+    [Header("=== Atlas bo sung (Wall-nut) ===")]
+    public Texture2D extraAtlasTexture;
+    public TextAsset extraAtlasJson;
+
+    [Header("=== Chinh cu Wall-nut ===")]
+    public string wallnutImageId = "IMAGE_REANIM_WALLNUT_BODY";
+    [Tooltip("Lech so voi goc tren-trai cua Dave_handinghand. x duong = sang phai, y duong = XUONG")]
+    public Vector2 wallnutOffset = new Vector2(70f, -8f);
+    public float wallnutScale = 0.8f;
+    public float wallnutRotation = 0f;
+    [Tooltip("Cu nut nam ngay SAU bo phan nay (bo phan nay se che len cu nut)")]
+    public string wallnutBehindPart = "Dave_handinghand2";
 
     [Header("=== Hien thi ===")]
     [Tooltip("Ti le phong to (reanim goc cao ~700px)")]
@@ -72,6 +87,9 @@ public class CrazyDaveReanim : MonoBehaviour
 
     class Clip { public string name; public int start, end; }
 
+    const string IdleHanding = "anim_idle_handing";
+    const string TalkHanding = "anim_talk_handing";
+
     readonly List<Part> parts = new List<Part>();
     readonly List<Clip> clips = new List<Clip>();
     readonly List<Sprite> sprites = new List<Sprite>();
@@ -90,6 +108,10 @@ public class CrazyDaveReanim : MonoBehaviour
     Action onComplete;
     bool loaded;
     bool loggedQuads;
+
+    Sprite nutSprite;
+    Image nutImage;
+    bool nutOn;      // true = dang chay 1 trong 2 animation cam Wall-nut
 
     // ================================================================
     void Awake()
@@ -115,6 +137,11 @@ public class CrazyDaveReanim : MonoBehaviour
             Debug.LogError("[CrazyDaveReanim] Loi: " + e);
             return;
         }
+
+        // loi atlas bo sung khong lam hong cac animation goc
+        try { BuildWallnut(); }
+        catch (Exception e) { Debug.LogError("[CrazyDaveReanim] Loi atlas Wall-nut: " + e); }
+
         loaded = true;
     }
 
@@ -124,7 +151,7 @@ public class CrazyDaveReanim : MonoBehaviour
         (clip != null ? clip.name : "NULL"));
         if (!loaded) return;
         if (clip != null) return;   // da co code goi Play/PlayAnimation truoc Start thi khong de len
-        Debug.Log("[CrazyDaveReanim] v3 parts=" + parts.Count + " clips=" + clips.Count +
+        Debug.Log("[CrazyDaveReanim] v4 parts=" + parts.Count + " clips=" + clips.Count +
                   " sprites=" + sprites.Count + " tex=" + atlasTexture.width + "x" + atlasTexture.height);
 
         if (playEnterFirst && FindClip("anim_enter") != null && startAnimation != "anim_enter")
@@ -136,6 +163,7 @@ public class CrazyDaveReanim : MonoBehaviour
     void OnDestroy()
     {
         foreach (var s in sprites) if (s != null) Destroy(s);
+        if (nutSprite != null) Destroy(nutSprite);
     }
 
     // ================================================================
@@ -154,6 +182,7 @@ public class CrazyDaveReanim : MonoBehaviour
         nextClip = thenClip;
         nextLoop = thenLoop;
         onComplete = null;          // huy callback cu khi chuyen animation
+        nutOn = false;              // animation goc khong cam nut
         pos = 0f;
         Apply();
     }
@@ -161,15 +190,55 @@ public class CrazyDaveReanim : MonoBehaviour
     /// Chay animation theo ten, loop hoac khong, goi onCompleted khi chay xong.
     /// loop = false: onCompleted goi 1 lan khi het animation.
     /// loop = true : onCompleted goi moi khi hoan thanh 1 vong lap.
-    public bool PlayAnimation(string name, bool loop = false, Action onCompleted = null)
+    public bool PlayAnimation(
+    string name,
+    bool loop = false,
+    Action onCompleted = null,
+    bool holdWallnut = false)
     {
         if (FindClip(name) == null)
         {
             Debug.LogWarning("[CrazyDaveReanim] Khong co clip: " + name);
             return false;
         }
+
+        // Nếu yêu cầu cầm Wall-nut
+        if (holdWallnut)
+        {
+            if (!CanHoldWallnut(name))
+                return false;
+        }
+
         Play(name, loop, null, true);
-        onComplete = onCompleted;   // phai gan SAU Play vi Play xoa callback cu
+
+        nutOn = holdWallnut;
+        Apply();
+
+        onComplete = onCompleted;
+
+        return true;
+    }
+
+    /// Idle handing + cam Wall-nut (lap lien tuc)
+    public bool PlayIdleHandingWallnut()
+    {
+        if (!CanHoldWallnut(IdleHanding)) return false;
+        Play(IdleHanding, true, null, true);
+        nutOn = true;
+        Apply();
+        return true;
+    }
+
+    /// Talk handing + cam Wall-nut.
+    /// loop = false: noi 1 lan roi tu ve idle handing (van cam nut), sau do goi onCompleted.
+    /// loop = true : noi lien tuc, onCompleted goi sau moi vong.
+    public bool PlayTalkHandingWallnut(bool loop = false, Action onCompleted = null)
+    {
+        if (!CanHoldWallnut(TalkHanding)) return false;
+        Play(TalkHanding, loop, loop ? null : IdleHanding, true);
+        onComplete = onCompleted;
+        nutOn = true;
+        Apply();
         return true;
     }
 
@@ -178,6 +247,17 @@ public class CrazyDaveReanim : MonoBehaviour
         var l = new List<string>();
         foreach (var c in clips) l.Add(c.name);
         return l;
+    }
+
+    bool CanHoldWallnut(string clipName)
+    {
+        if (!loaded) return false;
+        if (nutImage == null)
+        {
+            Debug.LogError("[CrazyDaveReanim] Chua co anh Wall-nut. Kiem tra Extra Atlas Texture / Json.");
+            return false;
+        }
+        return FindClip(clipName) != null;
     }
 
     // ================================================================
@@ -200,6 +280,7 @@ public class CrazyDaveReanim : MonoBehaviour
                 clipIndex = (clipIndex + 1) % clips.Count;
                 clip = clips[clipIndex];
                 clipLoop = false;
+                nutOn = false;
                 pos = 0f;
             }
             else if (clipLoop)
@@ -217,7 +298,12 @@ public class CrazyDaveReanim : MonoBehaviour
                 nextClip = null;
                 onComplete = null;
                 onAnimationFinished?.Invoke(finished);
-                if (n != null) Play(n, nl);
+                if (n != null)
+                {
+                    bool keepNut = nutOn;
+                    Play(n, nl);
+                    nutOn = keepNut;                        // talk -> idle van cam nut
+                }
                 cb?.Invoke();                               // goi cuoi cung de cb co the PlayAnimation tiep
             }
         }
@@ -298,11 +384,37 @@ public class CrazyDaveReanim : MonoBehaviour
             part.imgRt.localRotation = Quaternion.Euler(0f, 0f, theta * Mathf.Rad2Deg);
         }
 
+        ApplyWallnut();
+
         if (!loggedQuads)
         {
             loggedQuads = true;
             Debug.Log("[CrazyDaveReanim] clip=" + clip.name + " [" + clip.start + "," + clip.end + ") bo phan dang hien=" + shown);
         }
+    }
+
+    // cu nut di theo ban tay Dave_handinghand
+    void ApplyWallnut()
+    {
+        if (nutImage == null) return;
+
+        Part hand = parts.Find(p => p.name == "Dave_handinghand");
+        bool show = nutOn && hand != null && hand.image.enabled;
+        nutImage.enabled = show;
+        if (!show) return;
+
+        var rt = nutImage.rectTransform;
+        rt.anchoredPosition = hand.node.anchoredPosition + new Vector2(wallnutOffset.x, -wallnutOffset.y);
+        rt.localScale = new Vector3(wallnutScale, wallnutScale, 1f);
+        rt.localRotation = Quaternion.Euler(0f, 0f, wallnutRotation);
+
+        // xep lop
+        Part front = parts.Find(p => p.name == wallnutBehindPart);
+        if (front == null) return;
+        int target = front.node.GetSiblingIndex();
+        int current = rt.GetSiblingIndex();
+        int want = current < target ? target - 1 : target;
+        if (current != want) rt.SetSiblingIndex(want);
     }
 
     static float LerpAngle(float a, float b, float t)
@@ -346,6 +458,62 @@ public class CrazyDaveReanim : MonoBehaviour
             part.image.raycastTarget = false;
             part.image.enabled = false;
         }
+    }
+
+    // ================================================================
+    //  CAT ANH WALL-NUT TU ATLAS BO SUNG
+    // ================================================================
+    void BuildWallnut()
+    {
+        if (extraAtlasTexture == null || extraAtlasJson == null)
+        {
+            Debug.LogWarning("[CrazyDaveReanim] Chua keo atlas bo sung, khong dung duoc animation Wall-nut.");
+            return;
+        }
+
+        var json = CrazyDaveJson.Parse(extraAtlasJson.text) as Dictionary<string, object>;
+        float aw = extraAtlasTexture.width, ah = extraAtlasTexture.height;
+        Dictionary<string, object> found = null;
+
+        foreach (var r in (List<object>)json["resources"])
+        {
+            var rd = (Dictionary<string, object>)r;
+            var attr = (Dictionary<string, object>)rd["attributes"];
+            string id = ((string)attr["id"]).Split('|')[0];   // bo duoi "|960"
+
+            if (id.StartsWith("ATLASIMAGE_"))
+            {
+                aw = ParseAttr(attr, "aw", aw);
+                ah = ParseAttr(attr, "ah", ah);
+            }
+            else if (string.Equals(id, wallnutImageId, StringComparison.OrdinalIgnoreCase)
+                     && rd.ContainsKey("atlasRect"))
+            {
+                found = (Dictionary<string, object>)rd["atlasRect"];
+            }
+        }
+
+        if (found == null)
+        {
+            Debug.LogError("[CrazyDaveReanim] Khong thay " + wallnutImageId + " trong atlas bo sung.");
+            return;
+        }
+
+        float w = F(found, "width", 0), h = F(found, "height", 0);
+        float kx = extraAtlasTexture.width / aw, ky = extraAtlasTexture.height / ah;
+        var rect = new Rect(F(found, "x", 0) * kx,
+                            extraAtlasTexture.height - (F(found, "y", 0) + h) * ky,
+                            w * kx, h * ky);
+        nutSprite = Sprite.Create(extraAtlasTexture, rect, new Vector2(0.5f, 0.5f),
+                                  100f, 0, SpriteMeshType.FullRect);
+
+        var go = new GameObject("Wallnut", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(root, false);
+        nutImage = go.GetComponent<Image>();
+        nutImage.sprite = nutSprite;
+        nutImage.raycastTarget = false;
+        nutImage.enabled = false;
+        nutImage.rectTransform.sizeDelta = new Vector2(w, h);
     }
 
     // ================================================================
@@ -583,14 +751,17 @@ public class CrazyDaveReanim : MonoBehaviour
         if (clip != null && SpacePressed())
         {
             previewAll = false;
+            bool keepNut = nutOn;
             Play(clip.name, keyLoop);
+            nutOn = keepNut;
+            Apply();
         }
     }
 
     void OnGUI()
     {
         if (!showDebugButtons || !loaded) return;
-        GUILayout.BeginArea(new Rect(10, 10, 180, Screen.height - 20));
+        GUILayout.BeginArea(new Rect(10, 10, 220, Screen.height - 20));
         for (int i = 0; i < clips.Count; i++)
         {
             string key = i < KeyLabels.Length ? "[" + KeyLabels[i] + "] " : "";
@@ -599,6 +770,16 @@ public class CrazyDaveReanim : MonoBehaviour
                 previewAll = false;
                 Play(clips[i].name, keyLoop);
             }
+        }
+        if (GUILayout.Button("Idle handing + Wallnut"))
+        {
+            previewAll = false;
+            PlayIdleHandingWallnut();
+        }
+        if (GUILayout.Button("Talk handing + Wallnut"))
+        {
+            previewAll = false;
+            PlayTalkHandingWallnut();
         }
         GUILayout.EndArea();
     }

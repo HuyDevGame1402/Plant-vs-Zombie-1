@@ -168,6 +168,7 @@ public class GridShovelManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(flashDuration);
         SetHighlightsActive(false);
         flashRoutine = null;
+        gameObject.SetActive(false);
     }
 
     private void CreateHighlights()
