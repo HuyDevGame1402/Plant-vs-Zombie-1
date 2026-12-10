@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,19 +9,9 @@ using UnityEngine;
 /// CÓ GẬY  : chạy bằng clip run, có thể nhảy.
 /// MẤT GẬY : đi bằng clip walk (zombie này không có walk2).
 ///
-/// Lưu ý:
-/// - Mất tay KHÔNG làm mất gậy.
-/// - Mất gậy rồi thì mất tay cũng không làm gậy xuất hiện lại.
-/// - Chỉ LosePole hoặc nhảy xong mới làm mất gậy.
-/// - Khi chết, xử lý gậy theo trạng thái hasPole hiện tại.
-/// - Rụng đầu (mọi nguyên nhân) khi đang cầm gậy: ẩn tay cầm gậy + ẩn gậy
-///   NGAY LÚC RỤNG ĐẦU (xử lý trong OnHeadDetachedHook).
-/// - Ngoại lệ: luồng chết mất đầu (DieHeadless) giữ logic cũ,
-///   gậy rơi thành mảnh bay trong HandleHeldItemsOnDeath.
-/// - Chết cháy đen (DieBoom): gậy chỉ bị ẩn, KHÔNG tạo gậy rơi.
-///
-/// Yêu cầu: BaseZombieReanim phải có SetHeldItemsHidden(bool),
-/// SetDroppedArmsHidden(bool) và WalkWithoutBlend().
+/// Shadow_1 và Shadow_2 được tự động tìm trong hierarchy.
+/// Khi nhảy: ẩn Shadow.
+/// Khi tiếp đất: hiện lại Shadow.
 /// </summary>
 public class PoleVaultingZombieReanim : BaseZombieReanim
 {
@@ -43,11 +34,10 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     [SerializeField] private string runClip = "run";
     [SerializeField] private string jumpClip = "jump";
 
-    [Tooltip("Clip đi bộ khi đã mất gậy. Zombie này không có walk2.")]
+    [Tooltip("Clip đi bộ khi đã mất gậy.")]
     [SerializeField] private string walkAfterPoleClip = "walk";
 
-    [Header("Tay cầm gậy (ẩn khi rụng đầu lúc còn gậy)")]
-    [Tooltip("Tên track cần ẩn cùng gậy. Chỉnh trong Inspector nếu tay vẫn còn hiện.")]
+    [Header("Tay cầm gậy")]
     [SerializeField]
     private string[] holdingArmTracks =
     {
@@ -59,6 +49,13 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     [Header("Nhảy")]
     [SerializeField] private float jumpLandingShift = 79.7f;
+
+    [Header("Shadow khi nhảy")]
+    [SerializeField] private string shadow1Name = "Shadow_1";
+    [SerializeField] private string shadow2Name = "Shadow_2";
+
+    private GameObject shadow1;
+    private GameObject shadow2;
 
     [Header("Test bằng phím")]
     [SerializeField] private bool enableTestKeys = true;
@@ -89,11 +86,7 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     private bool hasPole = true;
     private bool jumping;
 
-    // Bật khi rụng đầu nằm trong luồng chết -> không ẩn gậy sớm,
-    // để HandleHeldItemsOnDeath xử lý (gậy rơi thành mảnh bay).
     private bool keepPoleOnDetach;
-
-    // Bật khi đang chết cháy đen: gậy chỉ bị ẩn, không tạo gậy rơi.
     private bool boomDeathInProgress;
 
     public bool HasPole => hasPole;
@@ -135,14 +128,56 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         }
     }
 
+    // =========================================================
+    // SHADOW
+    // =========================================================
+
+    /// <summary>
+    /// Tự tìm Shadow_1 và Shadow_2 trong toàn bộ hierarchy.
+    /// true giúp tìm được cả GameObject đang inactive.
+    /// </summary>
+    private void FindShadowObjects()
+    {
+        Transform[] allTransforms = GetComponentsInChildren<Transform>(true);
+
+        foreach (Transform child in allTransforms)
+        {
+            if (shadow1 == null && child.name == shadow1Name)
+                shadow1 = child.gameObject;
+
+            if (shadow2 == null && child.name == shadow2Name)
+                shadow2 = child.gameObject;
+
+            if (shadow1 != null && shadow2 != null)
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Ẩn hoặc hiện hai Shadow.
+    /// Nếu chưa tìm thấy thì thử tìm lại.
+    /// </summary>
+    private void SetShadowsActive(bool active)
+    {
+        if (shadow1 == null || shadow2 == null)
+            FindShadowObjects();
+
+        if (shadow1 != null && shadow1.activeSelf != active)
+            shadow1.SetActive(active);
+
+        if (shadow2 != null && shadow2.activeSelf != active)
+            shadow2.SetActive(active);
+    }
+
     protected override void OnRendererReady()
     {
         hasPole = true;
         jumping = false;
+
+        FindShadowObjects();
+        SetShadowsActive(true);
     }
 
-    // Còn gậy -> run. Mất gậy -> walk.
-    // Không dùng defaultWalkClip vì nó có thể là "walk2" (zombie này không có clip đó).
     protected override string ResolveWalkClip(string defaultWalkClip)
     {
         return hasPole ? runClip : walkAfterPoleClip;
@@ -152,11 +187,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     // GẬY
     // =========================================================
 
-    /// <summary>
-    /// Chủ động làm mất gậy.
-    /// Chỉ gọi khi thực sự muốn gậy rơi khỏi zombie.
-    /// Mất tay không gọi hàm này.
-    /// </summary>
     public void LosePole()
     {
         if (!IsReady || !hasPole || jumping)
@@ -164,19 +194,14 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
         hasPole = false;
 
-        // Gậy rơi như một vật cầm tay.
         DropHeldItems();
 
         OnPoleLost?.Invoke();
 
-        // Đang chạy -> chuyển sang walk thường.
         if (State == ZombieState.Walk && !IsDeadOrDying)
             Walk();
     }
 
-    /// <summary>
-    /// Ẩn/hiện toàn bộ tay cầm gậy (theo role + theo danh sách track).
-    /// </summary>
     private void SetHoldingArmHidden(bool hidden)
     {
         SetDroppedArmsHidden(hidden);
@@ -191,10 +216,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         }
     }
 
-    /// <summary>
-    /// Ẩn gậy mà không tạo mảnh bay.
-    /// Dùng sau khi nhảy xong hoặc khi ăn.
-    /// </summary>
     private void DiscardPole()
     {
         if (!hasPole)
@@ -215,7 +236,13 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         if (!IsReady || !hasPole || jumping || IsDeadOrDying)
             return false;
 
+        // Tìm lại Shadow phòng trường hợp chúng được tạo muộn.
+        FindShadowObjects();
+
         jumping = true;
+
+        // Ẩn hai Shadow khi bắt đầu nhảy.
+        SetShadowsActive(false);
 
         PlayClip(jumpClip, false, ZombieState.Jump);
 
@@ -228,33 +255,22 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     // HOOKS
     // =========================================================
 
-    /// <summary>
-    /// Cố ý không làm gì khi mất tay.
-    /// Việc mất tay và việc mất gậy là hai trạng thái độc lập.
-    /// </summary>
     protected override void OnArmLostHook()
     {
     }
 
-    /// <summary>
-    /// Gọi bên trong DetachHead() cho mọi nguyên nhân rụng đầu.
-    /// Đang cầm gậy -> ẩn tay cầm gậy + ẩn gậy ngay lúc rụng đầu.
-    /// </summary>
     protected override void OnHeadDetachedHook()
     {
         if (keepPoleOnDetach || !hasPole || jumping)
             return;
 
-        SetHoldingArmHidden(true);   // tay cầm gậy
-        SetHeldItemsHidden(true);    // gậy
+        SetHoldingArmHidden(true);
+        SetHeldItemsHidden(true);
 
         hasPole = false;
         OnPoleLost?.Invoke();
     }
 
-    /// <summary>
-    /// Luồng chết mất đầu giữ logic cũ: rụng đầu không ẩn gậy sớm.
-    /// </summary>
     public override void DieHeadless()
     {
         bool prev = keepPoleOnDetach;
@@ -265,10 +281,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         keepPoleOnDetach = prev;
     }
 
-    /// <summary>
-    /// Chết cháy đen: giữ nguyên animation của lớp cha,
-    /// nhưng gậy chỉ bị ẩn đi, KHÔNG tạo gậy rơi.
-    /// </summary>
     public override void DieBoom()
     {
         boomDeathInProgress = true;
@@ -285,16 +297,16 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     protected override void HandleHeldItemsOnDeath(bool headless)
     {
-        // Chết cháy đen: chỉ ẩn gậy, KHÔNG tạo gậy rơi.
         if (boomDeathInProgress)
         {
             SetHeldItemsHidden(true);
             hasPole = false;
             jumping = false;
+
+            SetShadowsActive(true);
             return;
         }
 
-        // Xử lý gậy khi zombie chết theo trạng thái hasPole hiện tại.
         if (hasPole && !jumping)
         {
             hasPole = false;
@@ -308,6 +320,8 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         }
 
         jumping = false;
+
+        SetShadowsActive(true);
     }
 
     protected override void OnResetHook()
@@ -315,9 +329,15 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         hasPole = true;
         jumping = false;
 
-        // Hiện lại gậy và tay cầm gậy (ResetZombie đã ClearOverrides).
         SetHeldItemsHidden(false);
         SetHoldingArmHidden(false);
+
+        // Tìm lại và hiện Shadow sau khi reset.
+        shadow1 = null;
+        shadow2 = null;
+
+        FindShadowObjects();
+        SetShadowsActive(true);
     }
 
     // =========================================================
@@ -328,10 +348,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
     private Vector3 startPos;
     private bool startCaptured;
 
-    /// <summary>
-    /// Lấy root di chuyển (cùng root mà ApplyGroundMotion dùng khi walk).
-    /// Tự khởi tạo cache nên đường nào gọi (phím test hay AI) cũng đúng.
-    /// </summary>
     private Transform GetMoveRoot()
     {
         if (moveRootCache == null)
@@ -368,7 +384,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
                 break;
 
             case PoleAnimation.Run:
-                // Chỉ dùng để test khôi phục trạng thái có gậy.
                 if (!hasPole)
                 {
                     hasPole = true;
@@ -403,12 +418,10 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
                 break;
 
             case PoleAnimation.DetachHead:
-                // Logic ẩn tay + gậy nằm trong OnHeadDetachedHook.
                 DetachHead();
                 break;
 
             case PoleAnimation.DieHeadlessFall:
-                // Giữ nguyên luồng chết mất đầu cũ.
                 keepPoleOnDetach = true;
                 DetachHead();
                 keepPoleOnDetach = false;
@@ -426,10 +439,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
         }
     }
 
-    /// <summary>
-    /// Reset về trạng thái ban đầu:
-    /// có gậy, đủ tay, đủ đầu, idle.
-    /// </summary>
     public void ResetToStart()
     {
         if (!IsReady)
@@ -444,18 +453,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     // =========================================================
     // TICK + TEST PHÍM
-    //
-    // 1 Idle
-    // 2 Run (có gậy)
-    // 3 Jump
-    // 4 Walk (mất gậy)
-    // 5 Eat
-    // 6 Mất tay
-    // 7 Rụng đầu
-    // 8 Chết mất đầu (rụng đầu rồi ngã)
-    // 9 Chết mất đầu
-    // 0 Chết thường
-    // R Reset
     // =========================================================
 
     private static readonly PoleAnimation[] keyAnimations =
@@ -474,11 +471,11 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
     protected override void OnTick(float dt)
     {
-        // Kết thúc nhảy SỚM 2 frame để pose không kịp nội suy sang frame đầu clip walk.
         if (jumping && State == ZombieState.Jump)
         {
             float frame = CurrentClipFrame;
             float length = CurrentClipLengthFrames;
+
             bool reachedEnd =
                 CurrentClipFinished ||
                 (length > 2f && frame >= length - 2f);
@@ -487,7 +484,6 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
                 FinishJump();
         }
 
-        // Đang ăn thì bỏ gậy.
         if (hasPole && !jumping && State == ZombieState.Eat)
         {
             DiscardPole();
@@ -518,18 +514,22 @@ public class PoleVaultingZombieReanim : BaseZombieReanim
 
         DiscardPole();
 
-        // Luôn dịch root bù offset của clip jump, dù nhảy do phím test hay do AI gọi.
         float scale = Profile.GlobalScale.x / Profile.PixelPerUnit;
         float shift = jumpLandingShift * scale;
 
         GetMoveRoot().position += Vector3.left * shift;
 
-        // Chuyển sang walk KHÔNG blend từ pose cuối của jump,
-        // tránh bị cộng dồn offset (kéo ra xa rồi giật về).
         WalkWithoutBlend();
+
+        // Tiếp đất: bật lại hai Shadow.
+        SetShadowsActive(true);
 
         OnJumpFinished?.Invoke();
     }
+
+    // =========================================================
+    // INPUT
+    // =========================================================
 
     private static bool DigitPressed(int index)
     {

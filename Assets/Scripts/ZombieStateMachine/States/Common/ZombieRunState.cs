@@ -1,11 +1,15 @@
-﻿using UnityEngine;
+﻿
+using UnityEngine;
 
 /// <summary>
-/// Chạy nhanh khi còn gậy. Gặp cây -> nhảy. Mất gậy giữa chừng -> đi bộ.
+/// Chạy nhanh khi còn gậy.
+/// Gặp bất kỳ Plant cùng lane -> nhảy.
+/// Mất gậy giữa chừng -> đi bộ.
 /// </summary>
 public class ZombieRunState : ZombieWalkState
 {
     private readonly PoleVaultingZombieReanim pole;
+    private readonly TriggerJumpZombie jumpTrigger;
     private readonly float walkSpeedAfterJump;
     private readonly Collider2D[] hitColliders;
 
@@ -13,12 +17,14 @@ public class ZombieRunState : ZombieWalkState
         PoleVaultingZombieReanim zombie,
         ZombieStateMachine stateMachine,
         TriggerAttackZombie attackTrigger,
+        TriggerJumpZombie jumpTrigger,
         float runSpeed,
         float walkSpeedAfterJump,
         Collider2D[] hitColliders)
         : base(zombie, stateMachine, attackTrigger, runSpeed)
     {
         pole = zombie;
+        this.jumpTrigger = jumpTrigger;
         this.walkSpeedAfterJump = walkSpeedAfterJump;
         this.hitColliders = hitColliders;
     }
@@ -28,14 +34,37 @@ public class ZombieRunState : ZombieWalkState
         if (pole.IsDeadOrDying)
             return;
 
-        // Mất gậy trước khi gặp cây (rụng đầu...) -> về đi bộ thường.
+        // Mất gậy -> chuyển sang đi bộ thường.
         if (!pole.HasPole)
         {
             stateMachine.ChangeState(new ZombieWalkState(
-                pole, stateMachine, attackTrigger, walkSpeedAfterJump));
+                pole,
+                stateMachine,
+                attackTrigger,
+                walkSpeedAfterJump
+            ));
+
             return;
         }
 
+        // ƯU TIÊN KIỂM TRA NHẢY:
+        // Bất kỳ Plant cùng lane đều kích hoạt nhảy.
+        // Không phụ thuộc CurrentTargetPlant.
+        // Không phụ thuộc PotatoMine.CanBeAttacked.
+        if (jumpTrigger != null && jumpTrigger.HasPlantInRange())
+        {
+            stateMachine.ChangeState(new ZombieJumpState(
+                pole,
+                stateMachine,
+                attackTrigger,
+                walkSpeedAfterJump,
+                hitColliders
+            ));
+
+            return;
+        }
+
+        // Không có Plant để nhảy -> xử lý logic chạy bình thường.
         base.Update();
     }
 
@@ -44,7 +73,12 @@ public class ZombieRunState : ZombieWalkState
         if (pole.HasPole)
         {
             stateMachine.ChangeState(new ZombieJumpState(
-                pole, stateMachine, attackTrigger, walkSpeedAfterJump, hitColliders));
+                pole,
+                stateMachine,
+                attackTrigger,
+                walkSpeedAfterJump,
+                hitColliders
+            ));
         }
         else
         {

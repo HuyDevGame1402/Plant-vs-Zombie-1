@@ -387,65 +387,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 12098453}
   m_CullTransparentMesh: 1
---- !u!1 &17130479
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 17130480}
-  - component: {fileID: 17130481}
-  m_Layer: 0
-  m_Name: PotatoMine
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &17130480
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 17130479}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &17130481
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 17130479}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c60214d92abab244188d1c6640e620a8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  profile: {fileID: 11400000, guid: 322384b1c0cba3d4181fbb6cd8c6f988, type: 2}
-  initialClip: full_idle
-  sortingLayerName: 
-  sortingOrder: 0
-  playOnEnable: 1
-  clipBlendSeconds: 0.15
-  currentState: 0
-  autoRise: 0
-  armDelay: 14
-  autoBlink: 0
-  blinkIntervalMin: 3
-  blinkIntervalMax: 6
-  riseNow: 0
-  blinkNow: 0
-  mashedNow: 0
 --- !u!1 &18233695
 GameObject:
   m_ObjectHideFlags: 0
@@ -6009,7 +5950,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &587610717
 Transform:
   m_ObjectHideFlags: 0
@@ -26161,7 +26102,6 @@ SceneRoots:
   - {fileID: 986619356}
   - {fileID: 1774092189}
   - {fileID: 1445172471}
-  - {fileID: 17130480}
   - {fileID: 3760169052022405000}
   - {fileID: 39549723}
   - {fileID: 299390245}

@@ -182,6 +182,21 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  onDeathIsPotatoMine:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1063406904597554479}
+        m_TargetAssemblyTypeName: PvZ.Data.ZombieHealthRuntime, Assembly-CSharp
+        m_MethodName: DesTroyZombie
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   debugDamageKey: 1
   currentBodyHealth: 0
   currentArmorHealth: 
@@ -229,7 +244,9 @@ MonoBehaviour:
   attackTrigger: {fileID: 6341532637704286307}
   moveSpeed: 0.3
   runSpeed: 0.5
-  hitColliders: []
+  hitColliders:
+  - {fileID: 5647432261944985864}
+  jumpTrigger: {fileID: 458487374786959655}
 --- !u!1 &4520076659508257490
 GameObject:
   m_ObjectHideFlags: 0
@@ -241,6 +258,7 @@ GameObject:
   - component: {fileID: 1409458273749351699}
   - component: {fileID: 9119484565559236436}
   - component: {fileID: 6341532637704286307}
+  - component: {fileID: 458487374786959655}
   m_Layer: 2
   m_Name: TriggerAttack
   m_TagString: Untagged
@@ -324,6 +342,19 @@ MonoBehaviour:
   zombieHealth: {fileID: 1063406904597554479}
   rescanInterval: 0.1
   currentTargetPlant: {fileID: 0}
+--- !u!114 &458487374786959655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4520076659508257490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2cd743e4bd01b7d4bbe2e5b06c38fccd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  plantTag: Plant
 --- !u!1 &6204073946140974803
 GameObject:
   m_ObjectHideFlags: 0
@@ -403,4 +434,4 @@ MonoBehaviour:
   - Zombie_polevaulter_innerarm_lower
   - Zombie_polevaulter_innerarm_upper
   jumpLandingShift: 159.4
-  enableTestKeys: 1
+  enableTestKeys: 0

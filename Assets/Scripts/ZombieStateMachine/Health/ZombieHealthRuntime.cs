@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -24,6 +25,7 @@ namespace PvZ.Data
         [SerializeField] private UnityEvent onDeath = new UnityEvent();
 
         [SerializeField] private UnityEvent onDeathIsBomb = new UnityEvent();
+        [SerializeField] private UnityEvent onDeathIsPotatoMine = new UnityEvent();
 
         [Header("Debug")]
         [SerializeField] private bool debugDamageKey = false;
@@ -111,9 +113,9 @@ namespace PvZ.Data
         /// Applies non-negative damage. Returns the amount that reached body health.
         /// Armor absorbs damage in array order; any overflow continues into the body in this hit.
         /// </summary>
-        public int ApplyDamage(int damage, bool isBomb = false)
+        public int ApplyDamage(int damage, bool isBomb = false, bool isPotatoMine = false)
         {
-
+            Debug.LogWarning("Damagge Zombie");
             if(currentBodyHealth <= 0 && countAttackAfterEmptyHealth > 0 && isBomb == false)
             {
                 countAttackAfterEmptyHealth--;
@@ -142,13 +144,23 @@ namespace PvZ.Data
             currentBodyHealth -= bodyDamage;
             CheckBodyTransitions(bodyBefore, currentBodyHealth, isBomb);
 
-            if (currentBodyHealth <= 0 && !dead && isBomb)
+            if (currentBodyHealth <= 0 && !dead && isBomb && isPotatoMine == false)
             {
                 FinishDeath();
                 onDeathIsBomb?.Invoke();
             }
+            else if(currentBodyHealth <= 0 && !dead && isBomb && isPotatoMine == true)
+            {
+                FinishDeath();
+                onDeathIsPotatoMine?.Invoke();
+            }
 
             return bodyDamage;
+        }
+
+        public void DesTroyZombie()
+        {
+            Destroy(gameObject);
         }
 
         /// <summary>

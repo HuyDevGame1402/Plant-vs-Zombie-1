@@ -297,17 +297,60 @@ namespace PvzFx
         readonly List<Emitter> _emitters = new List<Emitter>();
         float _acc;
 
-        public static PvzParticleEffect Play(IList<EmitterDef> defs, PvzAtlas atlas, Vector3 worldPos,
-            float scale, Material additiveMat, int sortingOrder, string sortingLayer)
+        private System.Action onFinished;
+        private bool isFinished;
+
+        public static PvzParticleEffect Play(
+    IList<EmitterDef> defs,
+    PvzAtlas atlas,
+    Vector3 worldPos,
+    float scale,
+    Material additiveMat,
+    int sortingOrder,
+    string sortingLayer)
+        {
+            return Play(
+                defs,
+                atlas,
+                worldPos,
+                scale,
+                additiveMat,
+                sortingOrder,
+                sortingLayer,
+                null
+            );
+        }
+
+        // Overload mới có callback
+        public static PvzParticleEffect Play(
+            IList<EmitterDef> defs,
+            PvzAtlas atlas,
+            Vector3 worldPos,
+            float scale,
+            Material additiveMat,
+            int sortingOrder,
+            string sortingLayer,
+            System.Action onFinished)
         {
             var go = new GameObject("PvzParticleEffect");
+
             go.transform.position = worldPos;
             go.transform.localScale = Vector3.one * scale;
+
             var fx = go.AddComponent<PvzParticleEffect>();
+
+            fx.onFinished = onFinished;
+
             foreach (EmitterDef d in defs)
-                fx._emitters.Add(new Emitter(d, atlas, go.transform, additiveMat, sortingOrder, sortingLayer));
-            fx.StepAll(); // tick đầu tiên chạy ngay
+            {
+                fx._emitters.Add(
+                    new Emitter(d, atlas, go.transform, additiveMat, sortingOrder, sortingLayer)
+                );
+            }
+
+            fx.StepAll();
             fx.RenderAll();
+
             return fx;
         }
 
@@ -321,6 +364,16 @@ namespace PvzFx
             RenderAll();
 
             foreach (var e in _emitters) if (!e.Dead) return;
+
+            if (!isFinished)
+            {
+                isFinished = true;
+
+                onFinished?.Invoke();
+                onFinished = null;
+
+                Destroy(gameObject);
+            }
             Destroy(gameObject);
         }
     }
@@ -391,7 +444,7 @@ namespace PvzFx
                 randomLaunchSpin = true,
                 systemDuration = 2,
                 spawnRate = Track.Const(100000),
-                spawnMaxLaunched = 16,
+                spawnMaxLaunched = 16 * 2,
                 particleDuration = Track.Range(70, 115),
                 launchSpeed = Track.Range(250, 680),
                 launchAngle = Track.Range(135, 225),          // 180° = thẳng lên, lệch ±45°

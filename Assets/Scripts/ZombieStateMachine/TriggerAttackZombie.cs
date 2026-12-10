@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿
+using System.Collections.Generic;
 using PvZ.Data;
 using UnityEngine;
 
@@ -44,14 +45,12 @@ public class TriggerAttackZombie : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // Cập nhật mục tiêu sớm khi cây vừa vào vùng.
         RescanPlantsInRange();
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        // Không xóa thẳng cây từ sự kiện Exit: một cây có thể có nhiều collider.
-        // Quét lại sẽ xác định cây nào thực sự không còn trong vùng.
+        // Quét lại để xử lý trường hợp một cây có nhiều collider.
         RescanPlantsInRange();
     }
 
@@ -72,13 +71,14 @@ public class TriggerAttackZombie : MonoBehaviour
         plantsInRange.Clear();
         overlappingColliders.Clear();
 
-        if (attackTrigger == null || !attackTrigger.enabled || !gameObject.activeInHierarchy)
+        if (attackTrigger == null ||
+            !attackTrigger.enabled ||
+            !gameObject.activeInHierarchy)
         {
             currentTargetPlant = null;
             return;
         }
 
-        // Lấy lại toàn bộ collider đang chồng với vùng tấn công.
         var filter = new ContactFilter2D
         {
             useTriggers = true,
@@ -95,26 +95,29 @@ public class TriggerAttackZombie : MonoBehaviour
                 continue;
 
             Plant plant = hit.GetComponentInParent<Plant>();
+
             if (IsValidTarget(plant))
             {
-                // HashSet loại bỏ trùng nếu một cây có nhiều collider.
                 plantsInRange.Add(plant);
             }
 
             if (plant != null)
             {
+                PlantHealth health = plant.GetComponent<PlantHealth>();
+                PotatoMine potatoMine = plant.GetComponent<PotatoMine>();
+
                 Debug.Log(
                     $"[Target Check] Plant={plant.name}, " +
                     $"Active={plant.gameObject.activeInHierarchy}, " +
-                    $"HasHealth={plant.GetComponent<PlantHealth>() != null}, " +
-                    $"Alive={plant.GetComponent<PlantHealth>()?.IsAlive()}, " +
+                    $"HasHealth={health != null}, " +
+                    $"Alive={health?.IsAlive()}, " +
                     $"PlantLane={plant.LaneIndex}, " +
-                    $"ZombieLane={transform.parent.GetComponent<CampaignZombie>()?.LaneIndex}, " +
-                    $"EatPriority={plant.EatPriority}"
+                    $"ZombieLane={transform.parent?.GetComponent<CampaignZombie>()?.LaneIndex}, " +
+                    $"EatPriority={plant.EatPriority}, " +
+                    $"IsPotatoMine={potatoMine != null}, " +
+                    $"CanBeAttacked={potatoMine == null || potatoMine.CanBeAttacked}"
                 );
             }
-
-            Debug.Log($"[Target Check] IsValidTarget={IsValidTarget(plant)}");
         }
 
         currentTargetPlant = FindHighestPriorityPlant();
@@ -126,7 +129,17 @@ public class TriggerAttackZombie : MonoBehaviour
             return false;
 
         PlantHealth health = plant.GetComponent<PlantHealth>();
+
         if (health == null || !health.IsAlive())
+            return false;
+
+        // POTATO MINE:
+        // Khi bắt đầu trồi lên hoặc đã hoàn thiện,
+        // zombie không được phép chọn làm mục tiêu tấn công.
+        // Tag vẫn giữ nguyên là Plant.
+        PotatoMine potatoMine = plant.GetComponent<PotatoMine>();
+
+        if (potatoMine != null && !potatoMine.CanBeAttacked)
             return false;
 
         CampaignZombie campaignZombie = transform.parent != null
@@ -145,7 +158,6 @@ public class TriggerAttackZombie : MonoBehaviour
 
         foreach (Plant plant in plantsInRange)
         {
-            // Cây có EatPriority lớn hơn được chọn trước.
             if (bestPlant == null || plant.EatPriority > bestPlant.EatPriority)
             {
                 bestPlant = plant;
@@ -157,14 +169,11 @@ public class TriggerAttackZombie : MonoBehaviour
 
     private bool IsZombieAliveAndHasHead()
     {
-        // HasHead() chỉ kiểm tra zombie còn đầu hay không.
-        // Nếu ZombieHealthRuntime có IsAlive(), hãy kết hợp thêm điều kiện đó tại đây.
         return zombieHealth != null && zombieHealth.HasHead();
     }
 
     private bool IsZombieInNormalState()
     {
-        // Thay bằng kiểm tra trạng thái thật khi bạn triển khai choáng, bay, v.v.
         return true;
     }
 }
