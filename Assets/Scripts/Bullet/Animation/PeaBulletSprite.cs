@@ -3,7 +3,7 @@ using System.Collections;
 using System.Globalization;
 using UnityEngine;
 
-public class PeaBulletSprite : MonoBehaviour
+public class PeaBulletSprite : MonoBehaviour, IBulletVisual
 {
     // ---------------------------------------------------------
     // ATLAS

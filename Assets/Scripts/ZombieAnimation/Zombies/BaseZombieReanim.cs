@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using PvZ.Data;
@@ -29,6 +29,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
     [Header("Animation")]
     [SerializeField] private float animationSpeed = 1f;
+    [SerializeField] private Color frozenTintColor = new Color(0.50f, 0.52f, 0.95f, 1f);
     [SerializeField] private float blendDuration = 0.12f;
     [SerializeField] private bool randomWalkVariant = true;
     [SerializeField] private string idleClip = "idle";
@@ -58,6 +59,9 @@ public abstract class BaseZombieReanim : MonoBehaviour
     [SerializeField] private float walkSpeed = 0.3f;
 
     private float requestedWalkSpeed = -1f;
+    private float movementSpeedMultiplier = 1f;
+    private float effectAnimationSpeedMultiplier = 1f;
+    public float MovementSpeedMultiplier => movementSpeedMultiplier;
     // Theo dõi clip/thời gian của lần cộng ground motion trước,
     // để bỏ qua frame mà clip bị đổi hoặc phát lại.
     private ReanimData.ReanimClip groundClip;
@@ -400,13 +404,13 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
         float dt = Time.deltaTime;
 
-        animationPlayer.AnimationSpeed = animationSpeed;
+        animationPlayer.AnimationSpeed = animationSpeed * effectAnimationSpeedMultiplier;
 
         if (currentState == ZombieState.Walk &&
             data.GroundTrack != null)
         {
             animationPlayer.AnimationSpeed =
-                GetGroundMotionAnimationRate();
+                GetGroundMotionAnimationRate() * effectAnimationSpeedMultiplier;
         }
 
         // Lần chuyển jump -> walk: không blend từ pose cuối của jump.
@@ -498,7 +502,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
                 moveWhileWalking)
             {
                 transform.position +=
-                    Vector3.left * (walkSpeed * animationSpeed * dt);
+                    Vector3.left * (walkSpeed * animationSpeed * effectAnimationSpeedMultiplier * movementSpeedMultiplier * dt);
             }
         }
 
@@ -1011,7 +1015,7 @@ public abstract class BaseZombieReanim : MonoBehaviour
                 : transform;
 
         movementRoot.position +=
-            Vector3.left * (delta * scale);
+            Vector3.left * (delta * scale * movementSpeedMultiplier / Mathf.Max(0.0001f, effectAnimationSpeedMultiplier));
     }
 
     public void SetWalkVariant(bool second)
@@ -2058,6 +2062,16 @@ public abstract class BaseZombieReanim : MonoBehaviour
 
     public void SetAnimationSpeed(float speed)
     {
-        animationSpeed = speed;
+        animationSpeed = Mathf.Max(0f, speed);
+    }
+    public void SetSpeedMultipliers(float movementMultiplier, float animationMultiplier)
+    {
+        movementSpeedMultiplier = Mathf.Clamp01(movementMultiplier);
+        effectAnimationSpeedMultiplier = Mathf.Clamp01(animationMultiplier);
+    }
+    public void SetFrozenTint(bool frozen)
+    {
+        if (partRenderer == null) return;
+        partRenderer.SetPartsTint(frozen ? frozenTintColor : Color.white);
     }
 }

@@ -56,8 +56,7 @@ public class BulletMovement : MonoBehaviour
     // VISUAL
     // ---------------------------------------------------------
 
-    [Header("Visual")]
-    [SerializeField] private PeaBulletSprite bulletVisual;
+    private IBulletVisual bulletVisual;
 
     // ---------------------------------------------------------
     // EVENTS
@@ -90,6 +89,18 @@ public class BulletMovement : MonoBehaviour
 
     private void Awake()
     {
+        bulletVisual = GetComponent<IBulletVisual>();
+
+        MonoBehaviour[] components = GetComponents<MonoBehaviour>();
+
+        foreach (MonoBehaviour component in components)
+        {
+            if (component is IBulletVisual visual)
+            {
+                bulletVisual = visual;
+                break;
+            }
+        }
         rb = GetComponent<Rigidbody2D>();
         circle = GetComponent<CircleCollider2D>();
 
@@ -210,6 +221,8 @@ public class BulletMovement : MonoBehaviour
 
         if (zombie != null)
             AttachToZombie(zombie, visualPoint);
+
+        zombie.GetComponent<NormalZombieAI>().ApplySlowEffect(0.5f, 0.5f, 10f, true);
 
         currentState = BulletState.Hit;
 

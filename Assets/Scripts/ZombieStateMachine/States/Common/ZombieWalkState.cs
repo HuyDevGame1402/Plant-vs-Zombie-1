@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using PvZ.Data;
 
 public class ZombieWalkState : ZombieState
@@ -53,7 +53,7 @@ public class ZombieWalkState : ZombieState
         if (zombie.HasGroundMotion)
             return;
 
-        zombie.transform.position += Vector3.left * moveSpeed * Time.deltaTime;
+        zombie.transform.position += Vector3.left * moveSpeed * zombie.MovementSpeedMultiplier * Time.deltaTime;
     }
 
     protected virtual void OnTargetDetected(GameObject target)

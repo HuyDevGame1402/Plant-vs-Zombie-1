@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -79,6 +79,7 @@ public class ReanimPartRenderer
     private bool initialized;
 
     private float currentAlpha = 1f;
+    private Color partsTint = Color.white;
     private string shadowImageId;
 
     // Dính cứng một nhóm bộ phận vào thân (đầu lúc chết còn đầu).
@@ -1319,28 +1320,23 @@ public class ReanimPartRenderer
     {
         currentAlpha = Mathf.Clamp01(alpha);
 
-        byte a = (byte)Mathf.RoundToInt(
-            currentAlpha * 255f);
-
-        Color32[] colors =
-        {
-            new Color32(255,255,255,a),
-            new Color32(255,255,255,a),
-            new Color32(255,255,255,a),
-            new Color32(255,255,255,a)
-        };
-
+        byte a = (byte)Mathf.RoundToInt(currentAlpha * 255f);
+        byte r = (byte)Mathf.RoundToInt(Mathf.Clamp01(partsTint.r) * 255f);
+        byte g = (byte)Mathf.RoundToInt(Mathf.Clamp01(partsTint.g) * 255f);
+        byte b = (byte)Mathf.RoundToInt(Mathf.Clamp01(partsTint.b) * 255f);
+        Color32[] partColors = { new Color32(r,g,b,a), new Color32(r,g,b,a), new Color32(r,g,b,a), new Color32(r,g,b,a) };
+        Color32[] shadowColors = { new Color32(255,255,255,a), new Color32(255,255,255,a), new Color32(255,255,255,a), new Color32(255,255,255,a) };
         foreach (Part part in parts)
-        {
-            if (part.mesh != null)
-                part.mesh.colors32 = colors;
-        }
+            if (part.mesh != null) part.mesh.colors32 = partColors;
+        if (shadowPart != null) shadowPart.mesh.colors32 = shadowColors;
+        if (shadowPart2 != null) shadowPart2.mesh.colors32 = shadowColors;
+    }
 
-        if (shadowPart != null)
-            shadowPart.mesh.colors32 = colors;
-
-        if (shadowPart2 != null)
-            shadowPart2.mesh.colors32 = colors;
+    /// <summary>Tô màu các bộ phận animation, không ảnh hưởng shadow.</summary>
+    public void SetPartsTint(Color tint)
+    {
+        partsTint = tint;
+        SetAlpha(currentAlpha);
     }
 
     // =========================================================
