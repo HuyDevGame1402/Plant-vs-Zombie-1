@@ -257,7 +257,7 @@ namespace PvZ.Data
             // Head-drop animation/state is a separate event from HP reaching zero.
             // The death event fires only when body health actually reaches zero.
             if (stats.canLoseBodyParts && !headDropped &&
-                beforeRatio >= stats.headDropHealthRatio && afterRatio < stats.headDropHealthRatio)
+                beforeRatio >= stats.headDropHealthRatio && afterRatio <= stats.headDropHealthRatio)
             {
                 headDropped = true;
                 onHeadDropped?.Invoke();

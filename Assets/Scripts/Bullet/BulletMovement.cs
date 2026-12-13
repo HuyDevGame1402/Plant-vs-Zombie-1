@@ -4,12 +4,23 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
+public enum BulletType
+{
+    Pea,
+    Fire,
+    Ice,
+    Chomper,
+    Other
+}
+
 [RequireComponent(typeof(Rigidbody2D))]
 public class BulletMovement : MonoBehaviour
 {
     // ---------------------------------------------------------
     // STATE
     // ---------------------------------------------------------
+
+    [SerializeField] private BulletType bulletType = BulletType.Pea;
 
     public enum BulletState
     {
@@ -222,7 +233,8 @@ public class BulletMovement : MonoBehaviour
         if (zombie != null)
             AttachToZombie(zombie, visualPoint);
 
-        zombie.GetComponent<NormalZombieAI>().ApplySlowEffect(0.5f, 0.5f, 10f, true);
+        if(bulletType == BulletType.Ice && zombie != null)
+            zombie.GetComponent<NormalZombieAI>().ApplySlowEffect(0.5f, 0.5f, 10f, true);
 
         currentState = BulletState.Hit;
 

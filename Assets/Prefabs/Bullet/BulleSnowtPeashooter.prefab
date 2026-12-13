@@ -48,6 +48,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c133512b9c5c3748b72f4f5ceabd966, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bulletType: 2
   currentState: 1
   speed: 4.5
   direction: {x: 1, y: 0}
