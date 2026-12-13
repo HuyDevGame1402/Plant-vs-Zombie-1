@@ -106,17 +106,17 @@ public class TriggerAttackZombie : MonoBehaviour
                 PlantHealth health = plant.GetComponent<PlantHealth>();
                 PotatoMine potatoMine = plant.GetComponent<PotatoMine>();
 
-                Debug.Log(
-                    $"[Target Check] Plant={plant.name}, " +
-                    $"Active={plant.gameObject.activeInHierarchy}, " +
-                    $"HasHealth={health != null}, " +
-                    $"Alive={health?.IsAlive()}, " +
-                    $"PlantLane={plant.LaneIndex}, " +
-                    $"ZombieLane={transform.parent?.GetComponent<CampaignZombie>()?.LaneIndex}, " +
-                    $"EatPriority={plant.EatPriority}, " +
-                    $"IsPotatoMine={potatoMine != null}, " +
-                    $"CanBeAttacked={potatoMine == null || potatoMine.CanBeAttacked}"
-                );
+                //Debug.Log(
+                //    $"[Target Check] Plant={plant.name}, " +
+                //    $"Active={plant.gameObject.activeInHierarchy}, " +
+                //    $"HasHealth={health != null}, " +
+                //    $"Alive={health?.IsAlive()}, " +
+                //    $"PlantLane={plant.LaneIndex}, " +
+                //    $"ZombieLane={transform.parent?.GetComponent<CampaignZombie>()?.LaneIndex}, " +
+                //    $"EatPriority={plant.EatPriority}, " +
+                //    $"IsPotatoMine={potatoMine != null}, " +
+                //    $"CanBeAttacked={potatoMine == null || potatoMine.CanBeAttacked}"
+                //);
             }
         }
 

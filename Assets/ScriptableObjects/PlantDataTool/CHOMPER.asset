@@ -30,13 +30,16 @@ MonoBehaviour:
   conditionalHealthMode: 
   conditionalHealthMultiplier: 1
   projectileType: 
-  hasDamagePerHit: 0
-  damagePerHit: 0
+  hasDamagePerHit: 1
+  damagePerHit: 40
   hasProjectilesPerSequence: 0
   projectilesPerSequence: 0
   hasAttackInterval: 0
   nominalIntervalTicks: 0
   intervalJitterTicks: 0
+  hasSpecialDamage: 1
+  specialDamageNotes: 
+  damageSpecialAmount: 1800
   attackNotes: Normally devours an eligible target; Gargantuar/Boss takes 40 damage
     instead.
   producesResource: 0
@@ -48,3 +51,4 @@ MonoBehaviour:
   imageSelectGUI: {fileID: 0}
   plantPrefab: {fileID: 0}
   offsetCreatePlant: {x: 0, y: 0}
+  isPlant: 1

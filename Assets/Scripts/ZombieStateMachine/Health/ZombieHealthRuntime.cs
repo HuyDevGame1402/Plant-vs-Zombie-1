@@ -113,7 +113,7 @@ namespace PvZ.Data
         /// Applies non-negative damage. Returns the amount that reached body health.
         /// Armor absorbs damage in array order; any overflow continues into the body in this hit.
         /// </summary>
-        public int ApplyDamage(int damage, bool isBomb = false, bool isPotatoMine = false)
+        public int ApplyDamage(int damage, bool isBomb = false, bool isPotatoMine = false, bool isDestroy = false)
         {
             Debug.LogWarning("Damagge Zombie");
             if(currentBodyHealth <= 0 && countAttackAfterEmptyHealth > 0 && isBomb == false)
@@ -150,6 +150,11 @@ namespace PvZ.Data
                 onDeathIsBomb?.Invoke();
             }
             else if(currentBodyHealth <= 0 && !dead && isBomb && isPotatoMine == true)
+            {
+                FinishDeath();
+                onDeathIsPotatoMine?.Invoke();
+            }
+            else if (isDestroy)
             {
                 FinishDeath();
                 onDeathIsPotatoMine?.Invoke();

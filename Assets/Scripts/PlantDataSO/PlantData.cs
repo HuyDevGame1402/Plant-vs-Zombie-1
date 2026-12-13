@@ -44,6 +44,13 @@ public class PlantData : ScriptableObject
     public bool hasAttackInterval;
     [Min(0)] public int nominalIntervalTicks;
     [Min(0)] public int intervalJitterTicks;
+
+    [Header("Damage đặc biệt")]
+    public bool hasSpecialDamage;
+    [TextArea(2, 5)]
+    public string specialDamageNotes;
+    public int damageSpecialAmount = 1800;
+
     [TextArea(2, 5)]
     [Tooltip("Ghi chú cơ chế tấn công từ dữ liệu nguồn; có thể bao gồm sát thương đặc biệt hoặc hiệu ứng.")]
     public string attackNotes;

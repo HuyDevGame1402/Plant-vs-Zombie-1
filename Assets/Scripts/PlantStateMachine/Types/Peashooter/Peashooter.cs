@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 using PlantReanimation.Controllers.Peashooter;
 
 public class Peashooter : Plant, IIdle, IAttack

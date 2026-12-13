@@ -5,8 +5,8 @@ using UnityEngine;
 namespace PlantReanimation.Controllers.Chomper
 {
     /// <summary>
-    /// Điều khiển các trạng thái trong chomper.reanim.compiled.reanim.json:
-    /// idle -> bite -> chew -> swallow.
+    /// Chỉ lo phát animation trong chomper.reanim.compiled.reanim.json.
+    /// Thứ tự idle -> bite -> chew -> swallow do state của cây Chomper quyết định.
     /// </summary>
     public class ChomperController : PlantReanimController
     {
@@ -22,8 +22,42 @@ namespace PlantReanimation.Controllers.Chomper
         public string chewClipName = "chew";
         public string swallowClipName = "swallow";
 
-        private bool eatSequenceRunning;
-        private bool returnToIdleWhenActionCompletes;
+        [Header("Thời điểm ngoạm")]
+        [Tooltip("Frame trong clip bite (tính từ 0) lúc hàm đóng lại và gây damage.")]
+        [Min(0)] public int biteHitFrame = 16;
+
+        public event Action BiteHit;
+        public event Action BiteCompleted;
+        public event Action SwallowCompleted;
+
+        private bool biteHitPending;
+
+        protected override void InitializePlant()
+        {
+            base.InitializePlant();
+
+            if (player != null)
+            {
+                player.OnFrameUpdated -= HandleFrameUpdated;
+                player.OnFrameUpdated += HandleFrameUpdated;
+            }
+        }
+
+        // Player gọi hàm này mỗi lần cập nhật frame, kể cả frame cuối của clip.
+        private void HandleFrameUpdated(PlantReanimPlaybackState state)
+        {
+            if (!biteHitPending || state.clip == null ||
+                !string.Equals(state.clip.name, biteClipName, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            int lastFrame = state.clip.endFrame - state.clip.startFrame;
+
+            if (state.currentFrame - state.clip.startFrame < Mathf.Min(biteHitFrame, lastFrame))
+                return;
+
+            biteHitPending = false; // mỗi cú cắn chỉ gây damage một lần
+            BiteHit?.Invoke();
+        }
 
         protected override void BuildClips()
         {
@@ -31,7 +65,7 @@ namespace PlantReanimation.Controllers.Chomper
 
             AddMarkerClip(idleMarker, idleClipName, true);
             AddMarkerClip(biteMarker, biteClipName, false);
-            AddMarkerClip(chewMarker, chewClipName, false);
+            AddMarkerClip(chewMarker, chewClipName, true); // nhai lặp suốt thời gian chờ
             AddMarkerClip(swallowMarker, swallowClipName, false);
 
             // PlantReanimController mặc định khởi chạy clip "full_idle".
@@ -134,10 +168,6 @@ namespace PlantReanimation.Controllers.Chomper
             if (clip.IsValid(data.FrameCount))
             {
                 runtimeClips[clipName] = clip;
-                Debug.Log(
-                    "[ChomperController] Clip '" + clipName +
-                    "': frame " + startFrame + "-" + endFrame + ".",
-                    this);
             }
             else
             {
@@ -177,62 +207,25 @@ namespace PlantReanimation.Controllers.Chomper
             }
         }
 
-        /// <summary>Chạy idle lặp vô hạn.</summary>
-        public bool PlayIdle()
-        {
-            eatSequenceRunning = false;
-            returnToIdleWhenActionCompletes = false;
-            return Play(idleClipName, true);
-        }
-
-        /// <summary>Chỉ phát animation cắn một lần rồi trở về idle.</summary>
+        public bool PlayIdle() => PlayWithBlend(idleClipName, true, clipBlendSeconds);
         public bool PlayBite()
         {
-            return PlaySingleAction(biteClipName);
+            biteHitPending = true;
+            return PlayWithBlend(biteClipName, false, clipBlendSeconds);
         }
 
-        /// <summary>Chỉ phát animation nhai một lần rồi trở về idle.</summary>
-        public bool PlayChew()
+        // Không blend khi vào chew: tay zombie đang ẩn ở bite,
+        // nếu blend nó sẽ bay từ vị trí mặc định về miệng.
+        public bool PlayChew() => PlayWithBlend(chewClipName, true, 0f);
+
+        public bool PlaySwallow() => PlayWithBlend(swallowClipName, false, clipBlendSeconds);
+
+        private bool PlayWithBlend(string clipName, bool loop, float blendSeconds)
         {
-            return PlaySingleAction(chewClipName);
-        }
+            if (animator != null)
+                animator.BlendSeconds = blendSeconds;
 
-        /// <summary>Chỉ phát animation nuốt một lần rồi trở về idle.</summary>
-        public bool PlaySwallow()
-        {
-            return PlaySingleAction(swallowClipName);
-        }
-
-        /// <summary>
-        /// Chạy trọn chuỗi cắn, nhai, nuốt rồi quay về idle.
-        /// Gọi hàm này khi Chomper bắt đầu ăn zombie.
-        /// </summary>
-        public bool EatZombie()
-        {
-            eatSequenceRunning = true;
-            returnToIdleWhenActionCompletes = false;
-
-            if (!PlayOnce(biteClipName))
-            {
-                eatSequenceRunning = false;
-                return false;
-            }
-
-            return true;
-        }
-
-        private bool PlaySingleAction(string clipName)
-        {
-            eatSequenceRunning = false;
-            returnToIdleWhenActionCompletes = true;
-
-            if (!PlayOnce(clipName))
-            {
-                returnToIdleWhenActionCompletes = false;
-                return false;
-            }
-
-            return true;
+            return Play(clipName, loop);
         }
 
         protected override void HandleClipCompleted(PlantReanimClip clip)
@@ -242,72 +235,10 @@ namespace PlantReanimation.Controllers.Chomper
             if (clip == null)
                 return;
 
-            if (eatSequenceRunning)
-            {
-                if (string.Equals(
-                    clip.name, biteClipName, StringComparison.OrdinalIgnoreCase))
-                {
-                    PlayOnce(chewClipName);
-                    return;
-                }
-
-                if (string.Equals(
-                    clip.name, chewClipName, StringComparison.OrdinalIgnoreCase))
-                {
-                    PlayOnce(swallowClipName);
-                    return;
-                }
-
-                if (string.Equals(
-                    clip.name, swallowClipName, StringComparison.OrdinalIgnoreCase))
-                {
-                    eatSequenceRunning = false;
-                    Play(idleClipName, true);
-                    return;
-                }
-            }
-
-            if (returnToIdleWhenActionCompletes &&
-                (string.Equals(
-                    clip.name, biteClipName, StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(
-                    clip.name, chewClipName, StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(
-                    clip.name, swallowClipName, StringComparison.OrdinalIgnoreCase)))
-            {
-                returnToIdleWhenActionCompletes = false;
-                Play(idleClipName, true);
-            }
-        }
-
-        [ContextMenu("Test Chomper/Play Idle")]
-        private void TestIdle()
-        {
-            PlayIdle();
-        }
-
-        [ContextMenu("Test Chomper/Play Bite")]
-        private void TestBite()
-        {
-            PlayBite();
-        }
-
-        [ContextMenu("Test Chomper/Play Chew")]
-        private void TestChew()
-        {
-            PlayChew();
-        }
-
-        [ContextMenu("Test Chomper/Play Swallow")]
-        private void TestSwallow()
-        {
-            PlaySwallow();
-        }
-
-        [ContextMenu("Test Chomper/Eat Sequence")]
-        private void TestEatSequence()
-        {
-            EatZombie();
+            if (string.Equals(clip.name, biteClipName, StringComparison.OrdinalIgnoreCase))
+                BiteCompleted?.Invoke();
+            else if (string.Equals(clip.name, swallowClipName, StringComparison.OrdinalIgnoreCase))
+                SwallowCompleted?.Invoke();
         }
     }
 }

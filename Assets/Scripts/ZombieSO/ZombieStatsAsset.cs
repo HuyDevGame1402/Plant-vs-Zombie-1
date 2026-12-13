@@ -29,6 +29,10 @@ namespace PvZ.Data
         public bool canLoseBodyParts;
         [Range(0f, 1f)] public float armDropHealthRatio = 0.6667f;
         [Range(0f, 1f)] public float headDropHealthRatio = 0.3333f;
+
+        [Header("Chomper")]
+        [Tooltip("Whether this zombie can be swallowed by Chomper.")]
+        public bool canBeEatenByChomper = true;
     }
 
     [Serializable]
