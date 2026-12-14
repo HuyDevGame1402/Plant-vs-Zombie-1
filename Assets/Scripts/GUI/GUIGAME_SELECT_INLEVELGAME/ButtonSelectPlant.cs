@@ -1,7 +1,7 @@
-﻿using UnityEngine.UI;
-using UnityEngine;
-using System;
+﻿using System;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 public class ButtonSelectPlant : MonoBehaviour
 {
@@ -17,14 +17,24 @@ public class ButtonSelectPlant : MonoBehaviour
     [SerializeField] private Image plantGrowBG;
     [SerializeField] private GameObject borderSlectPlantGUI;
 
+    [Header("Ô trống")]
+    [SerializeField] private Sprite emptySprite;
+    [SerializeField] private GameObject bgText;
+
     private PlantCooldownUI plantCooldownUI;
     public PlantCooldownUI PlantCooldownUI => plantCooldownUI;
+    public PlantData PlantData => plantData;
+    public bool IsEmpty => plantData == null;
 
     [SerializeField] private bool isLockedPlant = false;
 
     // Map boss: cây miễn phí, không bị khoá, không phụ thuộc sun / cooldown
     private bool IsFreeMode =>
         CreatePlantManager.Instance != null && CreatePlantManager.Instance.IsBossMap;
+
+    // Đang chọn cây trước trận: bấm ô là trả cây, không trồng
+    private bool IsSelecting =>
+        ListPlantSelectManager.Instance != null && ListPlantSelectManager.Instance.IsSelecting;
 
     private void Awake()
     {
@@ -44,9 +54,21 @@ public class ButtonSelectPlant : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (SunMoneyManager.Instance != null)
+        {
+            SunMoneyManager.Instance.OnSunMoneyChanged -= UpdatePlantSelectGUI;
+        }
+        if (plantCooldownUI != null)
+        {
+            plantCooldownUI.OnCooldownCompleteEvent -= ActivePlantClick;
+        }
+    }
+
     private void UpdatePlantSelectGUI(int sunMoneyCurrent)
     {
-        if (plantData == null) return;
+        if (plantData == null || IsSelecting) return;
 
         // Map boss: luôn cho chọn, không đổi theo lượng sun
         if (IsFreeMode)
@@ -65,6 +87,14 @@ public class ButtonSelectPlant : MonoBehaviour
 
     private void OnClickChoosePlant()
     {
+        if (IsEmpty) return;
+
+        if (IsSelecting)
+        {
+            ListPlantSelectManager.Instance.DeselectPlant(this);
+            return;
+        }
+
         if (!IsFreeMode && (hasOnChoosePlant == false || isLockedPlant == true)) return;
 
         OnChoosePlantEvent?.Invoke(this, plantData);
@@ -77,11 +107,26 @@ public class ButtonSelectPlant : MonoBehaviour
 
     public void SetPlantData(PlantData plantData)
     {
+        if (plantData == null)
+        {
+            ClearPlantData();
+            return;
+        }
+
         this.plantData = plantData;
         plantImage.sprite = plantData.imageSelectGUI;
+        if (bgText != null) bgText.SetActive(true);
         if (costText != null)
         {
+            costText.gameObject.SetActive(true);
             costText.text = plantData.seedCostSun.ToString();
+        }
+
+        if (IsSelecting)
+        {
+            // Lúc chọn cây không làm tối ô vì thiếu sun
+            if (plantGrowBG != null) plantGrowBG.gameObject.SetActive(false);
+            return;
         }
 
         if (IsFreeMode)
@@ -92,11 +137,22 @@ public class ButtonSelectPlant : MonoBehaviour
 
         if (SunMoneyManager.Instance != null && LevelManager.Instance != null)
         {
-            hasOnChoosePlant = SunMoneyManager.Instance.CheckEnoughSunMoney(
-                plantData.seedCostSun);
-            plantGrowBG.gameObject.SetActive(!SunMoneyManager.Instance.CheckEnoughSunMoney(
-                plantData.seedCostSun));
+            bool enough = SunMoneyManager.Instance.CheckEnoughSunMoney(plantData.seedCostSun);
+            hasOnChoosePlant = enough;
+            if (plantGrowBG != null) plantGrowBG.gameObject.SetActive(!enough);
         }
+    }
+
+    public void ClearPlantData()
+    {
+        plantData = null;
+        hasOnChoosePlant = false;
+
+        if (plantImage != null) plantImage.sprite = emptySprite;
+        if (bgText != null) bgText.SetActive(false);
+        if (costText != null) costText.gameObject.SetActive(false);
+        if (plantGrowBG != null) plantGrowBG.gameObject.SetActive(false);
+        ActiveSelectGUIPlant(false);
     }
 
     // Trạng thái map boss: không khoá, không tối màu vì thiếu sun
