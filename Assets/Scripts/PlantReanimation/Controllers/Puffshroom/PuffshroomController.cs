@@ -24,8 +24,8 @@ namespace PlantReanimation.Controllers.Puffshroom
         [Min(0f)] public float shootSpeed = 1f;
 
         [Header("Sự kiện bắn")]
-        [Tooltip("Frame tính từ đầu clip shooting. Chỉnh giá trị này nếu đạn xuất hiện lệch nhịp.")]
-        [Min(0)] public int fireFrame = 5;
+        [Tooltip("Thời điểm phun đạn trong clip shooting (0 = đầu, 1 = cuối). Đạn ra sớm thì tăng lên.")]
+        [Range(0f, 1f)] public float fireProgress = 0.65f;
         public bool logFireEvent;
 
         [Header("Test trong Inspector")]
@@ -270,6 +270,8 @@ namespace PlantReanimation.Controllers.Puffshroom
             }
 
             int elapsedFrame = state.currentFrame - state.clip.startFrame;
+            int fireFrame = Mathf.RoundToInt(
+                (state.clip.endFrame - state.clip.startFrame) * fireProgress);
 
             if (elapsedFrame >= fireFrame)
                 Fire();
@@ -343,7 +345,7 @@ namespace PlantReanimation.Controllers.Puffshroom
                 return;
             }
 
-            // Nếu fireFrame đặt sau frame cuối, vẫn phát event đúng một lần.
+            // Nếu chưa kịp phát ở frame nào thì vẫn phát event đúng một lần.
             Fire();
 
             IsShooting = false;

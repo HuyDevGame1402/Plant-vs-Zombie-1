@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections;
 using UnityEngine;
 using TMPro;
@@ -28,8 +29,8 @@ public class CameraIntroController : MonoBehaviour
     [SerializeField] private float fadeDuration = 0.5f;
 
     private Vector3 startPosition = new Vector3(0f, 0f, -10f);
+    private Vector3 targetPosition;
 
-    // Event được gọi khi camera bắt đầu quay về vị trí cũ.
     public event Action OnCameraReturn;
 
     private void Start()
@@ -37,12 +38,15 @@ public class CameraIntroController : MonoBehaviour
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
 
+        targetPosition = new Vector3(targetX, 0f, -10f);
+
         if (cameraTransform != null)
             cameraTransform.position = startPosition;
-
-        // StartCoroutine(PlayCameraIntro());
     }
 
+    // =========================================
+    // HÀM TỔNG: TRÁI -> PHẢI -> TRÁI
+    // =========================================
     public IEnumerator PlayCameraIntro()
     {
         if (cameraTransform == null)
@@ -51,26 +55,53 @@ public class CameraIntroController : MonoBehaviour
             yield break;
         }
 
-        // Di chuyển camera sang phải.
-        yield return StartCoroutine(MoveCamera(
-            startPosition,
-            new Vector3(targetX, 0f, -10f),
-            true
-        ));
+        // Camera đi từ trái sang phải.
+        yield return StartCoroutine(MoveCameraLeftToRight());
 
         // Chờ tại vị trí đích.
         yield return new WaitForSeconds(waitTime);
 
-        // Quay camera về vị trí ban đầu.
-        yield return StartCoroutine(MoveCamera(
-            new Vector3(targetX, 0f, -10f),
-            startPosition,
-            false
-        ));
-        // Invoke event khi camera chuẩn bị quay về.
+        // Camera quay từ phải về trái.
+        yield return StartCoroutine(MoveCameraRightToLeft());
+
         OnCameraReturn?.Invoke();
     }
 
+    // =========================================
+    // HÀM 1: DI CHUYỂN TỪ TRÁI -> PHẢI
+    // =========================================
+    public IEnumerator MoveCameraLeftToRight()
+    {
+        if (cameraTransform == null)
+            yield break;
+
+        yield return StartCoroutine(MoveCamera(
+            startPosition,
+            targetPosition,
+            true
+        ));
+    }
+
+    // =========================================
+    // HÀM 2: DI CHUYỂN TỪ PHẢI -> TRÁI
+    // =========================================
+    public IEnumerator MoveCameraRightToLeft()
+    {
+        if (cameraTransform == null)
+            yield break;
+
+        yield return StartCoroutine(MoveCamera(
+            targetPosition,
+            startPosition,
+            false
+        ));
+
+        OnCameraReturn?.Invoke();
+    }
+
+    // =========================================
+    // LOGIC DI CHUYỂN CAMERA DÙNG CHUNG
+    // =========================================
     private IEnumerator MoveCamera(
         Vector3 from,
         Vector3 to,
@@ -86,7 +117,6 @@ public class CameraIntroController : MonoBehaviour
 
             float progress = Mathf.Clamp01(elapsed / moveDuration);
 
-            // Di chuyển mượt.
             float smoothProgress = Mathf.SmoothStep(0f, 1f, progress);
 
             cameraTransform.position = Vector3.Lerp(
@@ -95,7 +125,7 @@ public class CameraIntroController : MonoBehaviour
                 smoothProgress
             );
 
-            // Bắt đầu fade tên người chơi khi vượt ngưỡng.
+            // Fade tên người chơi khi camera đi qua ngưỡng.
             if (fadeName && !fadeStarted && progress >= fadeStartProgress)
             {
                 fadeStarted = true;
@@ -110,6 +140,9 @@ public class CameraIntroController : MonoBehaviour
         cameraTransform.position = to;
     }
 
+    // =========================================
+    // FADE OUT PLAYER NAME
+    // =========================================
     private IEnumerator FadeOutPlayerName()
     {
         if (playerNameText == null)

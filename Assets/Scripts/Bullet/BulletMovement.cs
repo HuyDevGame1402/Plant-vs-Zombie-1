@@ -49,6 +49,10 @@ public class BulletMovement : MonoBehaviour
     [SerializeField] private float speed = 5f;
     [SerializeField] private Vector2 direction = Vector2.right;
 
+    [Header("Off Screen")]
+    [Tooltip("Đạn vượt mép màn hình thêm chừng này (theo viewport) thì thu hồi.")]
+    [SerializeField, Min(0f)] private float offscreenMargin = 0.05f;
+
     // ---------------------------------------------------------
     // COLLISION
     // ---------------------------------------------------------
@@ -86,6 +90,7 @@ public class BulletMovement : MonoBehaviour
 
     private Coroutine returnRoutine;
     private BulletData bulletData;
+    private Camera mainCamera;
 
     // Buffer cho sweep (không tạo rác mỗi frame)
     private readonly RaycastHit2D[] sweepHits = new RaycastHit2D[16];
@@ -149,6 +154,14 @@ public class BulletMovement : MonoBehaviour
             return;
         }
 
+        // Bay ra khỏi màn hình thì thu hồi về pool.
+        if (IsOutsideCamera())
+        {
+            StopFlying(); // về Idle để lần sau bắn lại được
+            ReturnToPool();
+            return;
+        }
+
         Vector2 dir = direction.normalized;
 
         // Quét quãng đường sắp đi để không bị tunneling.
@@ -177,6 +190,20 @@ public class BulletMovement : MonoBehaviour
         }
 
         rb.velocity = dir * speed;
+    }
+
+    private bool IsOutsideCamera()
+    {
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        if (mainCamera == null)
+            return false;
+
+        Vector3 v = mainCamera.WorldToViewportPoint(transform.position);
+
+        return v.x < -offscreenMargin || v.x > 1f + offscreenMargin ||
+               v.y < -offscreenMargin || v.y > 1f + offscreenMargin;
     }
 
     // ---------------------------------------------------------
@@ -233,8 +260,11 @@ public class BulletMovement : MonoBehaviour
         if (zombie != null)
             AttachToZombie(zombie, visualPoint);
 
-        if(bulletType == BulletType.Ice && zombie != null)
-            zombie.GetComponent<NormalZombieAI>().ApplySlowEffect(0.5f, 0.5f, 10f, true);
+        if (bulletType == BulletType.Ice && zombie != null &&
+            zombie.TryGetComponent(out NormalZombieAI zombieAI))
+        {
+            zombieAI.ApplySlowEffect(0.5f, 0.5f, 10f, true);
+        }
 
         currentState = BulletState.Hit;
 
@@ -430,7 +460,6 @@ public class BulletMovement : MonoBehaviour
         Transform zombie = FindZombieRoot(other.transform);
         if (zombie == null)
             return false;
-
 
         // QUAN TRỌNG: tính điểm splat khi collider zombie còn bật,
         // trước khi ApplyDamage (viên cuối có thể giết zombie và tắt collider).

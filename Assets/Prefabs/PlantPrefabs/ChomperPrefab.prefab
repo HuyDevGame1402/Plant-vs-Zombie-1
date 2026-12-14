@@ -52,9 +52,7 @@ MonoBehaviour:
   eatPriority: 0
   plantData: {fileID: 11400000, guid: 589d3cf8ac77a5445bd7c13648eb54f7, type: 2}
   chomperController: {fileID: 4484939045996487567}
-  attackTrigger: {fileID: 262193971964311741}
   chewDuration: 40
-  attackCooldown: 1
   retryDelay: 0.2
   testKey: 116
   testChewDuration: 5
@@ -62,6 +60,7 @@ MonoBehaviour:
   chewRemaining: 0
   currentTarget: {fileID: 0}
   isTestRun: 0
+  attackTrigger: {fileID: 7046545778623142273}
 --- !u!114 &3480425699018516011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,7 +138,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5501370896326131705}
   - component: {fileID: 957836279778389815}
-  - component: {fileID: 262193971964311741}
+  - component: {fileID: 7046545778623142273}
   m_Layer: 0
   m_Name: TriggerAttack
   m_TagString: Untagged
@@ -207,7 +206,7 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1.4, y: 1.55}
   m_EdgeRadius: 0
---- !u!114 &262193971964311741
+--- !u!114 &7046545778623142273
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -216,14 +215,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 4666044107449947948}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bf27b7f150188444ead4f0e7c70fc3c9, type: 3}
+  m_Script: {fileID: 11500000, guid: 2f5245527cf845a49911fb64ff2876a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   rangeOffset: {x: 0.75, y: 0.7}
   rangeSize: {x: 1.4, y: 1.55}
   zombieTag: Zombie
   backTolerance: 0.3
-  logRejected: 1
 --- !u!1001 &2010471710701875330
 PrefabInstance:
   m_ObjectHideFlags: 0
