@@ -34,6 +34,7 @@ public class Level2Intro : MonoBehaviour, ILevelIntro
 
     public IEnumerator PlayIntro()
     {
+        ListPlantSelectManager.Instance.SetIsSelecting(false);
         spawnWaveZombie.GetComponent<CampaignWaveSpawner>().debugSkipInitialCountdown = true;
         grassAnimation.grassType =
             LevelSodRollAnimation.GrassType.Sod3Row;

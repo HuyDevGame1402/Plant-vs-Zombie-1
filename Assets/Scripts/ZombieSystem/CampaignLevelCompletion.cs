@@ -17,6 +17,11 @@ public class CampaignLevelCompletion : MonoBehaviour
 
     public bool IsCompleted => completed;
 
+    public bool CheckWinCondition()
+    {
+        return allWavesSpawned && tracker != null && tracker.AliveCount == 0;
+    }
+
     private void Awake()
     {
         // Hai component cùng nằm trên một GameObject.

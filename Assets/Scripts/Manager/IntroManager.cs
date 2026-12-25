@@ -20,7 +20,7 @@ public class IntroManager : MonoBehaviour
 
     public void SetupMapBase(int level)
     {
-        if(level == 1)
+        if (level == 1)
         {
             mapEmpty.SetActive(true);
             mapFull.SetActive(false);
@@ -29,8 +29,9 @@ public class IntroManager : MonoBehaviour
             colliderLv23.SetActive(false);
             colliderLv1.SetActive(true);
             collider5Lane.SetActive(false);
+            CreatePlantManager.Instance.RegisterCells(colliderLv1);
         }
-        else if(level == 2)
+        else if (level == 2)
         {
             mapEmpty.SetActive(true);
             mapFull.SetActive(false);
@@ -39,9 +40,10 @@ public class IntroManager : MonoBehaviour
             colliderLv23.SetActive(true);
             colliderLv1.SetActive(false);
             collider5Lane.SetActive(false);
+            CreatePlantManager.Instance.RegisterCells(colliderLv23);
         }
 
-        else if(level == 3)
+        else if (level == 3)
         {
             mapEmpty.SetActive(true);
             mapFull.SetActive(false);
@@ -50,8 +52,9 @@ public class IntroManager : MonoBehaviour
             colliderLv23.SetActive(true);
             colliderLv1.SetActive(false);
             collider5Lane.SetActive(false);
+            CreatePlantManager.Instance.RegisterCells(colliderLv23);
         }
-        else if(level == 4)
+        else if (level == 4)
         {
             mapEmpty.SetActive(true);
             mapFull.SetActive(false);
@@ -60,8 +63,9 @@ public class IntroManager : MonoBehaviour
             colliderLv23.SetActive(false);
             colliderLv1.SetActive(false);
             collider5Lane.SetActive(true);
+            CreatePlantManager.Instance.RegisterCells(collider5Lane);
         }
-        else if(level > 4 && level < 10)
+        else if ((level > 4 && level < 10) || level > 10)
         {
             mapEmpty.SetActive(false);
             mapFull.SetActive(true);
@@ -70,6 +74,7 @@ public class IntroManager : MonoBehaviour
             colliderLv23.SetActive(false);
             colliderLv1.SetActive(false);
             collider5Lane.SetActive(true);
+            CreatePlantManager.Instance.RegisterCells(collider5Lane);
         }
     }
 

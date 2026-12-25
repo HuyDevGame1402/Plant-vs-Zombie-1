@@ -35,7 +35,8 @@ public class CampaignLaneManager : MonoBehaviour
     private readonly List<CampaignZombie> allZombies = new();
 
     // Trạng thái chọn lane
-    private readonly int[] pickAge = new int[CampaignRules.MaxLanes];
+    private readonly float[] lastPicked = new float[CampaignRules.MaxLanes];
+    private readonly float[] secondLastPicked = new float[CampaignRules.MaxLanes];
     private readonly int[] lastMoweredWave = new int[CampaignRules.MaxLanes];
     private readonly bool[] laneHasIce = new bool[CampaignRules.MaxLanes];
     private bool stateInitialized;
@@ -50,12 +51,22 @@ public class CampaignLaneManager : MonoBehaviour
         for (int i = 0; i < zombiesByLane.Length; i++)
         {
             zombiesByLane[i] ??= new List<CampaignZombie>();
-            pickAge[i] = 99;
             lastMoweredWave[i] = -100; // giống mWaveRowGotLawnMowered
             laneHasIce[i] = false;
         }
 
         stateInitialized = true;
+    }
+
+    public void ResetPickState()
+    {
+        InitState();
+        for (int i = 0; i < lastPicked.Length; i++)
+        {
+            lastPicked[i] = 0f;
+            secondLastPicked[i] = 0f;
+            lastMoweredWave[i] = -100;
+        }
     }
 
     // ------------------------------------------------------------------ spawn picking
@@ -66,6 +77,7 @@ public class CampaignLaneManager : MonoBehaviour
         ZombieType type,
         int waveIndex,
         System.Random random,
+        System.Random positionRandom,
         out int laneIndex,
         out Vector3 spawnPosition)
     {
@@ -86,6 +98,7 @@ public class CampaignLaneManager : MonoBehaviour
         }
 
         random ??= new System.Random();
+        positionRandom ??= new System.Random();
 
         var weights = new float[lanes.Length];
         float total = 0f;
@@ -98,53 +111,81 @@ public class CampaignLaneManager : MonoBehaviour
             int wavesMowered = waveIndex - lastMoweredWave[i];
             float w = wavesMowered <= 1 ? 0.01f : (wavesMowered <= 2 ? 0.5f : 1f);
 
-            // Làm mượt: tránh chọn lại cùng 1 lane liên tục (xấp xỉ PvzpPickFromSmoothArray).
-            int age = pickAge[i];
-            float smooth = age == 0 ? 0.2f : (age == 1 ? 0.5f : (age == 2 ? 0.8f : 1f));
-
-            weights[i] = w * smooth;
-            total += weights[i];
+            weights[i] = w;
+            total += w;
         }
 
         if (total <= 0f)
         {
-            // Không lane nào hợp lệ theo luật -> chọn bừa 1 lane đang hoạt động để không mất zombie.
-            var fallback = new List<int>();
-            for (int i = 0; i < lanes.Length; i++)
-                if (IsRowActive(globalLevel, i))
-                    fallback.Add(i);
-
-            if (fallback.Count == 0)
-            {
-                Debug.LogError($"Không có lane nào có spawn point ở level {globalLevel}.", this);
-                return false;
-            }
-
-            Debug.LogWarning($"Không có lane hợp lệ cho {type} (wave {waveIndex + 1}); dùng lane ngẫu nhiên.", this);
-            laneIndex = fallback[random.Next(fallback.Count)];
+            Debug.LogError($"Không có lane hợp lệ cho {type} (wave {waveIndex + 1}).", this);
+            return false;
         }
-        else
+
+        var adjustedWeights = new float[weights.Length];
+        float normalizeFactor = 1f / total;
+        float totalAdjustedWeight = 0f;
+        for (int i = 0; i < weights.Length; i++)
         {
-            double roll = random.NextDouble() * total;
-            laneIndex = -1;
-            for (int i = 0; i < weights.Length; i++)
+            adjustedWeights[i] = CalculateSmoothWeight(
+                weights[i] * normalizeFactor,
+                lastPicked[i],
+                secondLastPicked[i]);
+            totalAdjustedWeight += adjustedWeights[i];
+        }
+
+        if (totalAdjustedWeight <= 0f)
+        {
+            Debug.LogError($"Tổng trọng số lane đã làm mượt không hợp lệ ở level {globalLevel}.", this);
+            return false;
+        }
+
+        float roll = (float)random.NextDouble() * totalAdjustedWeight;
+        float accumulatedWeight = 0f;
+        laneIndex = weights.Length - 1;
+        for (int i = 0; i < weights.Length - 1; i++)
+        {
+            accumulatedWeight += adjustedWeights[i];
+            if (roll <= accumulatedWeight)
             {
-                if (weights[i] <= 0f) continue;
                 laneIndex = i;
-                roll -= weights[i];
-                if (roll < 0) break;
+                break;
             }
         }
 
-        for (int i = 0; i < pickAge.Length; i++)
-            pickAge[i]++;
-        pickAge[laneIndex] = 0;
+        for (int i = 0; i < weights.Length; i++)
+        {
+            if (weights[i] > 0f)
+            {
+                lastPicked[i] += 1f;
+                secondLastPicked[i] += 1f;
+            }
+        }
+
+        secondLastPicked[laneIndex] = lastPicked[laneIndex];
+        lastPicked[laneIndex] = 0f;
 
         LaneSpawnPoint lane = lanes[laneIndex];
         Vector3 basePos = lane.spawnPoint.position;
-        float x = PickSpacedX(laneIndex, basePos.x, lane.horizontalOffset, random);
+        float x = type == ZombieType.Flag
+            ? basePos.x
+            : PickSpacedX(laneIndex, basePos.x, lane.horizontalOffset, positionRandom);
         spawnPosition = new Vector3(x, basePos.y, basePos.z);
         return true;
+    }
+
+    private static float CalculateSmoothWeight(float weight, float last, float secondLast)
+    {
+        if (weight < 1e-6f)
+            return 0f;
+
+        float expectedLength1 = 1f / weight;
+        float expectedLength2 = expectedLength1 * 2f;
+        float advancedLength1 = last + 1f - expectedLength1;
+        float advancedLength2 = secondLast + 1f - expectedLength2;
+        float factor1 = 1f + advancedLength1 / expectedLength1 * 2f;
+        float factor2 = 1f + advancedLength2 / expectedLength2 * 2f;
+        float finalFactor = Mathf.Clamp(factor1 * 0.75f + factor2 * 0.25f, 0.01f, 100f);
+        return weight * finalFactor;
     }
 
     /// <summary>Gọi đầu mỗi wave để xoá danh sách vị trí đã dùng trong từng lane.</summary>
@@ -389,5 +430,28 @@ public class CampaignLaneManager : MonoBehaviour
             if (list[i] == null)
                 list.RemoveAt(i);
         }
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (lanes == null)
+            return;
+
+        Color previousColor = Gizmos.color;
+        Gizmos.color = Color.green;
+        const float halfWidth = 10f;
+
+        for (int i = 0; i < lanes.Length; i++)
+        {
+            if (lanes[i] == null || lanes[i].spawnPoint == null)
+                continue;
+
+            Vector3 center = lanes[i].spawnPoint.position;
+            Gizmos.DrawLine(
+                center + Vector3.left * halfWidth,
+                center + Vector3.right * halfWidth);
+        }
+
+        Gizmos.color = previousColor;
     }
 }

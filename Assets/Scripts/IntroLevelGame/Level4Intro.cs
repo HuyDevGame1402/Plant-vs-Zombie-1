@@ -36,7 +36,7 @@ public class Level4Intro : MonoBehaviour, ILevelIntro
 
         grassAnimation.grassType =
             LevelSodRollAnimation.GrassType.Sod5Row;
-
+        ListPlantSelectManager.Instance.SetIsSelecting(false);
         grassAnimation.BuildSprites();
         grassAnimation.BuildStatic();
         grassAnimation.Apply(0f);

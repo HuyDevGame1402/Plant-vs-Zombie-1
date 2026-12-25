@@ -8,6 +8,8 @@ public class LogicSelectPlantUI : MonoBehaviour
     [SerializeField] private List<ButtonSelectPlant> listButtonSelectPlant = new List<ButtonSelectPlant>();
     [SerializeField] private ButtonSelectPlant plantSelect;
 
+    private int indexPlantSetup;
+
     private void Awake()
     {
         for(int i = 0; i < plantSelectGameObject.transform.childCount; i++)
@@ -74,6 +76,12 @@ public class LogicSelectPlantUI : MonoBehaviour
             plantSelectGameObject.transform.GetChild(i).GetChild(0).GetComponent
                 <ButtonSelectPlant>().SetPlantData(plantData: ListPlantSelectManager.Instance.PlantDatas[i]);
             plantSelectGameObject.transform.GetChild(i).gameObject.SetActive(true);
+            indexPlantSetup = i;
+        }
+
+        for(int i = indexPlantSetup + 1; i < plantSelectGameObject.transform.childCount; i++)
+        {
+            plantSelectGameObject.transform.GetChild(i).gameObject.SetActive(false);
         }
     }
 }

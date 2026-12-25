@@ -42,7 +42,7 @@ public class Level1Intro : MonoBehaviour, ILevelIntro
         yield return StartCoroutine(
             cameraIntroController.PlayCameraIntro()
         );
-
+        ListPlantSelectManager.Instance.SetIsSelecting(false);
         // 2. Chạy hiệu ứng cuộn đất
         if (sodRollMover != null)
         {

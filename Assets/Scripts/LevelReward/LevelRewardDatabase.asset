@@ -15,3 +15,5 @@ MonoBehaviour:
   rewards:
   - level: 2
     reward: {fileID: 11400000, guid: 231fc10db5f5153438dcf74a340ede9a, type: 2}
+  - level: 3
+    reward: {fileID: 11400000, guid: 9a1cef60de12be041a59f0f103b1e2e4, type: 2}

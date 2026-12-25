@@ -16,6 +16,8 @@ public class CampaignWaveSpawner : MonoBehaviour
     [SerializeField] private CampaignLaneManager laneManager;
     [Tooltip("Prefab dự phòng khi ZombieDefinition.prefab bị trống.")]
     [SerializeField] private GameObject zombieHeadPrefab;
+    [Tooltip("Khoảng cách tối thiểu zombie cờ dẫn trước các zombie cùng wave (world units).")]
+    [SerializeField, Min(0f)] private float flagLeadDistance = 1f;
 
     [Header("Campaign selection")]
     [Tooltip("Nếu bật và có LevelManager.Instance thì world/level lấy từ LevelManager.CurrentLevel (1..50).")]
@@ -24,7 +26,8 @@ public class CampaignWaveSpawner : MonoBehaviour
     [SerializeField, Range(1, 10)] private int level = 1;
     [SerializeField] private bool hasFinishedAdventure;
     [SerializeField] private int randomSeed = 12345;
-    [SerializeField] private bool randomizeSeedOnAwake = false;
+    [Tooltip("Randomize lane choices each run. Disable to use randomSeed for repeatable tests.")]
+    [SerializeField] private bool randomizeSeedOnAwake = true;
 
     [Header("Yeti (Board::CanSpawnYetis)")]
     [SerializeField] private bool canSpawnYetis = false;
@@ -53,6 +56,7 @@ public class CampaignWaveSpawner : MonoBehaviour
 
     private GameObject zombieInit;
     private int runtimeSeed;
+    private int laneSeed;
 
     // ---- runtime
     private bool running;
@@ -61,6 +65,7 @@ public class CampaignWaveSpawner : MonoBehaviour
     private CampaignLevelData levelData;
     private CampaignTimingData timing;
     private System.Random laneRandom;
+    private System.Random positionRandom;
     private System.Random timingRandom;
     private double tickAccumulator;
     private long tickCounter;
@@ -123,7 +128,8 @@ public class CampaignWaveSpawner : MonoBehaviour
 
     private void Awake()
     {
-        runtimeSeed = randomizeSeedOnAwake ? Environment.TickCount : randomSeed;
+        runtimeSeed = randomSeed;
+        laneSeed = randomizeSeedOnAwake ? Guid.NewGuid().GetHashCode() : randomSeed;
     }
 
     private void Start()
@@ -223,7 +229,9 @@ public class CampaignWaveSpawner : MonoBehaviour
         // Báo tracker biết wave cuối là wave số mấy (đánh số từ 1).
         CampaignZombieTracker.Instance?.Configure(waves.Count);
 
-        laneRandom = new System.Random(runtimeSeed ^ 0x5F3759DF);
+        laneManager.ResetPickState();
+        laneRandom = new System.Random(laneSeed ^ 0x5F3759DF);
+        positionRandom = new System.Random(laneSeed ^ 0x6D2B79F5);
         timingRandom = new System.Random(runtimeSeed ^ 0x2545F491);
 
         currentWave = 0;
@@ -395,11 +403,14 @@ public class CampaignWaveSpawner : MonoBehaviour
         int g = levelData.GlobalLevel;
 
         if (!laneManager.TryPickSpawn(
-                g, type, waveNumber - 1, laneRandom,
+                g, type, waveNumber - 1, laneRandom, positionRandom,
                 out int laneIndex, out Vector3 position))
         {
             return;
         }
+        Debug.Log($"[Lane] g={g} data={levelData.world}-{levelData.level} " +
+          $"laneCount={CampaignRules.LaneCountForLevel(g)} " +
+          $"lane={laneIndex} y={position.y}", this);
 
         InstantiateZombie(type, waveNumber, laneIndex, position, 1);
 
@@ -427,6 +438,55 @@ public class CampaignWaveSpawner : MonoBehaviour
             campaignZombie = spawned.AddComponent<CampaignZombie>();
 
         campaignZombie.Initialize(type, laneIndex, waveNumber, laneManager);
+        PositionZombieInFlagWave(campaignZombie);
+    }
+
+    private void PositionZombieInFlagWave(CampaignZombie zombie)
+    {
+        Transform body = GetZombieBodyTransform(zombie);
+        if (body == null)
+            return;
+
+        float leadDistance = Mathf.Max(0f, flagLeadDistance);
+        bool isFlag = zombie.ZombieType == ZombieType.Flag;
+        bool hasFlagPeer = false;
+        float targetX = body.position.x;
+
+        IReadOnlyList<CampaignZombie> allZombies = CampaignZombie.All;
+        for (int i = 0; i < allZombies.Count; i++)
+        {
+            CampaignZombie peer = allZombies[i];
+            if (peer == null || peer == zombie || peer.WaveNumber != zombie.WaveNumber)
+                continue;
+
+            Transform peerBody = GetZombieBodyTransform(peer);
+            if (peerBody == null)
+                continue;
+
+            if (isFlag)
+            {
+                targetX = Mathf.Min(targetX, peerBody.position.x - leadDistance);
+                hasFlagPeer = true;
+            }
+            else if (peer.ZombieType == ZombieType.Flag)
+            {
+                targetX = Mathf.Max(targetX, peerBody.position.x + leadDistance);
+                hasFlagPeer = true;
+            }
+        }
+
+        if (!isFlag && !hasFlagPeer)
+            return;
+
+        Vector3 rootPosition = zombie.transform.position;
+        rootPosition.x += targetX - body.position.x;
+        zombie.transform.position = rootPosition;
+    }
+
+    private static Transform GetZombieBodyTransform(CampaignZombie zombie)
+    {
+        BaseZombieReanim reanim = zombie.GetComponentInChildren<BaseZombieReanim>();
+        return reanim != null ? reanim.transform : zombie.transform;
     }
 
     private GameObject ResolvePrefab(ZombieType type)

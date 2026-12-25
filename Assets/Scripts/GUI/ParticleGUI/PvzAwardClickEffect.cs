@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -340,9 +341,19 @@ public class PvzAwardClickEffect : MonoBehaviour, IPointerClickHandler
         public AtlasRes[] resources;
     }
 
+    [Header("Update Plant Reward GUI")]
+
+    [SerializeField] private TextMeshProUGUI costText;
+
     // =====================================================
     // UNITY LIFECYCLE
     // =====================================================
+
+    public void SetupPlantRewartInGUI(Sprite icon, int cost)
+    {
+        transform.GetComponent<Image>().sprite = icon;
+        costText.text = cost.ToString();
+    }
 
     void Start()
     {

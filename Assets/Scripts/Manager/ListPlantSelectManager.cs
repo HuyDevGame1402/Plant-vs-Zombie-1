@@ -290,4 +290,9 @@ public class ListPlantSelectManager : MonoBehaviour
     {
         return plantDataUser;
     }
+
+    public void SetIsSelecting(bool isSelecting)
+    {
+        this.isSelecting = isSelecting;
+    }
 }

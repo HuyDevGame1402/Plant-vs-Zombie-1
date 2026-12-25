@@ -61,6 +61,7 @@ MonoBehaviour:
   splatEndScale: 2
   splatEndAlpha: 0
   splatDuration: 0.25
+  splatOffset: {x: 0, y: 0}
 --- !u!114 &8340772971316517273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,13 +74,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c133512b9c5c3748b72f4f5ceabd966, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  bulletType: 0
   currentState: 1
-  speed: 4.5
+  speed: 5.5
   direction: {x: 1, y: 0}
+  offscreenMargin: 0.05
   zombieTag: Zombie
   detectZombieCollision: 1
+  useSweepCheck: 1
   splatOffset: {x: 0.25, y: 0.08}
-  bulletVisual: {fileID: 3912558498797570453}
   OnStartFlying:
     m_PersistentCalls:
       m_Calls:

@@ -34,7 +34,7 @@ public class Level3IntroOnwards : MonoBehaviour, ILevelIntro
         yield return StartCoroutine(
             cameraIntroController.PlayCameraIntro()
         );
-
+        ListPlantSelectManager.Instance.SetIsSelecting(false);
         plantSelect.SetActive(false);
         moneyGUISelect.SetActive(true);
         guiGameSelect.SetActive(true);

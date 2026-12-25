@@ -27,6 +27,9 @@ public class CreatePlantManager : MonoBehaviour
 
     public event Action OnCreatedPlantEvent;
 
+    [Header("Object cha chứa các LawnCell")]
+    public GameObject lawnCellParent;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -36,7 +39,6 @@ public class CreatePlantManager : MonoBehaviour
         }
 
         Instance = this;
-        RegisterCells(FindObjectsByType<LawnCell>(FindObjectsSortMode.None));
     }
 
     private void OnDestroy()
@@ -45,10 +47,6 @@ public class CreatePlantManager : MonoBehaviour
             Instance = null;
     }
 
-    //private void Start()
-    //{
-    //    RegisterCells(FindObjectsByType<LawnCell>(FindObjectsSortMode.None));
-    //}
 
     public void SetBossMap(bool value)
     {
@@ -59,10 +57,19 @@ public class CreatePlantManager : MonoBehaviour
     // ĐĂNG KÝ VÀ QUẢN LÝ MA TRẬN
     // =========================================================
 
-    public void RegisterCells(LawnCell[] lawnCells)
+    public void RegisterCells(GameObject parentObject)
     {
         Array.Clear(cells, 0, cells.Length);
         Array.Clear(plantMatrix, 0, plantMatrix.Length);
+
+        if (parentObject == null)
+        {
+            Debug.LogWarning("Chưa gán lawnCellParent cho CreatePlantManager!", this);
+            return;
+        }
+
+        // Tham số true: quét cả các GameObject con đang bị tắt (Inactive)
+        LawnCell[] lawnCells = parentObject.GetComponentsInChildren<LawnCell>(true);
 
         foreach (LawnCell cell in lawnCells)
         {
@@ -80,17 +87,18 @@ public class CreatePlantManager : MonoBehaviour
             if (cells[cell.row, cell.column] != null)
             {
                 Debug.LogWarning(
-                    $"Có nhiều cell cùng tọa độ ({cell.row}, {cell.column}).",
+                    $"Có nhiều cell cùng tọa độ ({cell.row}, {cell.column}): '{cells[cell.row, cell.column].name}' và '{cell.name}'.",
                     cell);
                 continue;
             }
 
             cells[cell.row, cell.column] = cell;
-
-            // Đồng bộ cây có sẵn trong cell vào ma trận.
             plantMatrix[cell.row, cell.column] = cell.Plant;
         }
+
+        Debug.Log($"Đã đăng ký xong {lawnCells.Length} LawnCell từ '{parentObject.name}'.");
     }
+
 
     public LawnCell GetCell(int row, int column)
     {
@@ -167,6 +175,8 @@ public class CreatePlantManager : MonoBehaviour
             cell.PlantPosition,
             Quaternion.identity
         );
+
+        plant.GetComponent<Plant>().SetupLaneIndex(cell.row);
 
         if (plantData.isPlant)
         {
@@ -304,7 +314,7 @@ public class CreatePlantManager : MonoBehaviour
             data.plantPrefab,
             cell.PlantPosition,
             Quaternion.identity);
-
+        plant.GetComponent<Plant>().SetupLaneIndex(cell.row);
         if (!occupiesCell)
         {
             PlaceByRow(plant, cell);

@@ -29,4 +29,9 @@ public abstract class Plant : MonoBehaviour
     }
 
     protected abstract void InitializeStates();
+
+    public void SetupLaneIndex(int laneIndex)
+    {
+        this.laneIndex = laneIndex;
+    }
 }
